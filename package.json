@@ -45,14 +45,14 @@
     "@mantine/core": "^9.7.1",
     "@mantine/dates": "^9.7.1",
     "@mantine/hooks": "^9.7.1",
-    "@tanstack/react-query": "^5.104.1",
-    "@tanstack/react-router": "^1.170.41",
+    "@tanstack/react-query": "^5.108.6",
+    "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-virtual": "^3.14.15",
     "clsx": "^2.1.1",
     "dayjs": "^1.11.23",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "zod": "^4.6.5",
+    "zod": "^4.6.7",
     "zustand": "^5.0.15"
   },
   "devDependencies": {
@@ -63,9 +63,9 @@
     "@lingui/vite-plugin": "^6.9.1",
     "@svgr/core": "^8.1.0",
     "@svgr/plugin-jsx": "^8.1.0",
-    "@tanstack/react-query-devtools": "^5.104.1",
-    "@tanstack/react-router-devtools": "^1.167.2",
-    "@tanstack/router-plugin": "^1.168.42",
+    "@tanstack/react-query-devtools": "^5.108.6",
+    "@tanstack/react-router-devtools": "^1.167.5",
+    "@tanstack/router-plugin": "^1.170.1",
     "@types/d3-geo": "3.1.1",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
@@ -87,7 +87,7 @@
     "vite-plus": "catalog:",
     "world-atlas": "2.0.2",
     "world-countries": "^5.1.0",
-    "wrangler": "4.148.0"
+    "wrangler": "4.171.0"
   },
   "packageManager": "pnpm@10.22.0"
 }
