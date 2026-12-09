@@ -8,7 +8,9 @@
     0 1px 2px alpha(var(--mantine-color-black), 0.14);
 
   @mixin dark {
-    box-shadow: 0 0 0 1px alpha(var(--mantine-color-white), 0.08);
+    box-shadow: none;
+    outline: 1px solid alpha(var(--mantine-color-black), 0.25);
+    outline-offset: -1px;
   }
 
   &[data-tip] {
