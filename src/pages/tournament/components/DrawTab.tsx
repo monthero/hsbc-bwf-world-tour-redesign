@@ -14,6 +14,7 @@ import { isBigMatch } from '~/utils/rankings';
 
 import { useOpenMatch, useUpdateSearch } from '../hooks';
 import type { TabProps } from '../types';
+import { hasBigMatchFilter } from '../utils';
 import { buildBracket, currentRound, hasDraw, type DimTest, type DrawRoundId } from './draw/bracket';
 import { BracketView } from './draw/BracketView';
 import { buildGroups, seedKnockout } from './draw/groups';
@@ -32,7 +33,8 @@ const FINALS_BRACKET: { from: DrawRoundId; grand: boolean } = { from: 'SF', gran
 export const DrawTab: FC<TabProps> = ({ tournament, schedule, draw, groups }) => {
   const ev = route.useSearch({ select: (s) => s.draw ?? 'MS' });
   const round = route.useSearch({ select: (s) => s.round });
-  const flame = route.useSearch({ select: (s) => !!s.flame });
+  const canFlame = hasBigMatchFilter(tournament);
+  const flame = route.useSearch({ select: (s) => !!s.flame }) && canFlame;
   const teamRank = useTeamRank();
   const update = useUpdateSearch();
   const onOpen = useOpenMatch();
@@ -79,7 +81,7 @@ export const DrawTab: FC<TabProps> = ({ tournament, schedule, draw, groups }) =>
     <section className={clsx(utils.container, page.tabSection, classes.section)}>
       <div className={classes.controls}>
         <Segmented options={EVENT_OPTIONS} value={ev} onChange={onEvent} maxWidth={420} className={classes.events} />
-        <FlameToggle variant="inline" active={flame} onToggle={onFlame} highlight />
+        {canFlame && <FlameToggle variant="inline" active={flame} onToggle={onFlame} highlight />}
       </div>
       {!bracket ? (
         <EmptyState>

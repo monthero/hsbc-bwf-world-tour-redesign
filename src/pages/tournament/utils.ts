@@ -1,7 +1,7 @@
 import { i18n, type MessageDescriptor } from '@lingui/core';
 import { msg, t } from '@lingui/core/macro';
 
-import { EventCode, type NewsItem } from '~/api/schemas';
+import { EventCode, Level, type NewsItem } from '~/api/schemas';
 import { DRAW_SIZE, EVENT_NAMES, GROUP_ROUND_NAMES } from '~/constants';
 import { translate } from '~/i18n/lazy';
 import type {
@@ -91,6 +91,8 @@ export const mergeDraw = (draw: readonly DrawSlot[], matches: readonly Match[]):
   const byId = new Map(matches.map((m) => [m.id, m]));
   return draw.map(({ match, slot }) => ({ match: byId.get(match.id) ?? match, slot }));
 };
+
+export const hasBigMatchFilter = ({ level }: Tournament) => level !== Level.enum.Finals;
 
 export const mergeGroups = (drawn: readonly Match[], matches: readonly Match[]): Match[] => {
   const byId = new Map(drawn.map((m) => [m.id, m]));

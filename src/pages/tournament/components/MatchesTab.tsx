@@ -15,6 +15,7 @@ import { isBigMatch } from '~/utils/rankings';
 
 import { useOpenMatch } from '../hooks';
 import type { TabProps } from '../types';
+import { hasBigMatchFilter } from '../utils';
 import { DayPicker } from './matches/DayPicker';
 import { CondensedFilters, InlineFilters, MobileFilters } from './matches/FilterBars';
 import { FinalsStack } from './matches/FinalsStack';
@@ -68,7 +69,7 @@ const emptyMessage = (
 export const MatchesTab: FC<TabProps> = ({ tournament, schedule }) => {
   const { t: tr } = useLingui();
   const { days, todayIndex, focusIndex } = schedule;
-  const f = useMatchFilters(days.length, focusIndex);
+  const f = useMatchFilters(days.length, focusIndex, hasBigMatchFilter(tournament));
   const openMatch = useOpenMatch();
   const q = useDeferredValue(f.q);
   const matcher = useFavoritesMatcher();

@@ -26,6 +26,7 @@ export interface MatchFilters {
   q: string;
   following: boolean;
   flame: boolean;
+  canFlame: boolean;
   sort: MatchSort;
   count: number;
   hasFilters: boolean;
@@ -39,13 +40,13 @@ export interface MatchFilters {
   setSort: (sort: MatchSort) => void;
 }
 
-export const useMatchFilters = (dayCount: number, focusIndex: number): MatchFilters => {
+export const useMatchFilters = (dayCount: number, focusIndex: number, canFlame: boolean): MatchFilters => {
   const rawDay = route.useSearch({ select: selectDay });
   const eventsKey = route.useSearch({ select: selectEvents });
   const courtsKey = route.useSearch({ select: selectCourts });
   const urlQ = route.useSearch({ select: selectQ });
   const following = route.useSearch({ select: selectFollowing });
-  const flame = route.useSearch({ select: selectFlame });
+  const flame = route.useSearch({ select: selectFlame }) && canFlame;
   const sort = route.useSearch({ select: selectSort });
   const [q, setDraft] = useState(urlQ);
 
@@ -80,6 +81,7 @@ export const useMatchFilters = (dayCount: number, focusIndex: number): MatchFilt
       q,
       following,
       flame,
+      canFlame,
       sort,
       count,
       hasFilters: events.length > 0 || courts.length > 0,
@@ -99,6 +101,7 @@ export const useMatchFilters = (dayCount: number, focusIndex: number): MatchFilt
       q,
       following,
       flame,
+      canFlame,
       sort,
       count,
       setDay,
