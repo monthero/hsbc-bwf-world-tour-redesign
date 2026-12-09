@@ -3,22 +3,20 @@ import { clsx } from 'clsx';
 import { memo, type FC } from 'react';
 
 import type { MediaItem } from '~/api/schemas';
-import { FollowMark } from '~/components/follow';
+import { followMark } from '~/components/follow';
 import { EventTag, MatchTime, MedalMark, SideMedal, SideNote, SideScores, TBD, TeamPlayers } from '~/components/match';
 import { WatchButton } from '~/components/media';
 import { RankSeed } from '~/components/player';
 import { CardHit, Duration } from '~/components/ui';
 import { useMatchTime } from '~/hooks/useMatchClock';
 import { useNow } from '~/hooks/useNow';
-import type { Match, Player, Side } from '~/types';
+import type { Match, Side } from '~/types';
 import { nextLabel, type NextKind } from '~/utils/match-time';
 import { detailsLabel, isDoubles, matchTitle, sideResult } from '~/utils/matches';
 
 import classes from './MatchCard.module.css';
 import discipline from '~/styles/discipline.module.css';
 import utils from '~/styles/utils.module.css';
-
-const followMark = (p: Player) => <FollowMark player={p} />;
 
 const TeamRow: FC<{ match: Match; side: Side }> = ({ match: m, side }) => {
   const result = sideResult(m, side);

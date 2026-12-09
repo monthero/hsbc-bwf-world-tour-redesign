@@ -6,6 +6,7 @@ import { clsx } from 'clsx';
 import { memo, type CSSProperties, type FC, type ReactNode } from 'react';
 
 import type { MediaItem } from '~/api/schemas';
+import { followMark } from '~/components/follow';
 import { TeamPlayers } from '~/components/match';
 import { IconExpand, LiveDot, SectionTitle, Tip } from '~/components/ui';
 import type { EventCode } from '~/types';
@@ -91,6 +92,7 @@ const StandingRow = memo<{ row: GroupRow; rank: number; event: EventCode; below:
             event={event}
             flag="xs"
             truncate
+            mark={followMark}
             end={
               row.live && (
                 <Tip label={t({ message: 'Playing now', comment: 'Group table: this player or pair is on court now' })}>

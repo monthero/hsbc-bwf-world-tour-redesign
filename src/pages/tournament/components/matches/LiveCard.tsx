@@ -3,7 +3,7 @@ import { clsx } from 'clsx';
 import { memo, useMemo, type CSSProperties, type FC, type Ref } from 'react';
 
 import type { MediaItem } from '~/api/schemas';
-import { FollowMark } from '~/components/follow';
+import { followMark } from '~/components/follow';
 import {
   ChallengeStocks,
   decidesMedals,
@@ -49,8 +49,6 @@ const GameScore: FC<{ game: Game; side: Side }> = ({ game, side }) => (
     {game[side]}
   </span>
 );
-
-const followMark = (p: Player) => <FollowMark player={p} />;
 
 const PHOTO_SIZE = 48;
 
