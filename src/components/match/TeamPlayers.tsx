@@ -68,11 +68,18 @@ export const TeamPlayers = memo<{
         data-marked={(marks && layout === 'stack') || undefined}
         data-pair={players.length > 1 || undefined}
         data-slots={!!(aside || end) || undefined}
-        data-marks={!!mark || undefined}
       >
         {players.length
           ? players.map((p, i) => {
-              const trail = after?.(p, i);
+              const marked = mark && <span className={classes.mark}>{mark(p, i)}</span>;
+              const trail = marked ? (
+                <>
+                  {after?.(p, i)}
+                  {marked}
+                </>
+              ) : (
+                after?.(p, i)
+              );
               return (
                 <Fragment key={p.id || p.name}>
                   <span className={classes.player}>
@@ -93,7 +100,6 @@ export const TeamPlayers = memo<{
                       {wrap && trail}
                     </Wrap>
                   </span>
-                  {mark && <span className={classes.mark}>{mark(p, i)}</span>}
                 </Fragment>
               );
             })
