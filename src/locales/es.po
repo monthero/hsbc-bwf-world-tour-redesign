@@ -227,6 +227,16 @@ msgstr "{event} aún no figura en el orden de juego de hoy."
 msgid "{events, plural, one {# event} other {# events}} · {titles, plural, one {# title} other {# titles}}"
 msgstr "{events, plural, one {# torneo} other {# torneos}} · {titles, plural, one {# título} other {# títulos}}"
 
+#. Ranking list pages: the pairs shown on this page, e.g. “51–100 of 355 pairs”
+#: src/pages/rankings/components/Pager.tsx
+msgid "{from}–{to} of {total, plural, one {# pair} other {# pairs}}"
+msgstr "{from}–{to} de {total, plural, one {# pareja} other {# parejas}}"
+
+#. Ranking list pages: the players shown on this page, e.g. “51–100 of 293 players”
+#: src/pages/rankings/components/Pager.tsx
+msgid "{from}–{to} of {total, plural, one {# player} other {# players}}"
+msgstr "{from}–{to} de {total, plural, one {# jugador} other {# jugadores}}"
+
 #. The two sides of a match, e.g. "Axelsen vs Shi"
 #. The two sides of a match, e.g. “Axelsen vs Shi”
 #: src/components/match/FollowRow.tsx
@@ -420,11 +430,6 @@ msgstr "{total, plural, one {# pareja} other {# parejas}}"
 #: src/pages/rankings/components/FilterBar.tsx
 msgid "{total, plural, one {# player} other {# players}}"
 msgstr "{total, plural, one {# jugador} other {# jugadores}}"
-
-#. Number of tournaments counted in the ranking
-#: src/pages/rankings/components/Podium.tsx
-msgid "{tournaments, plural, one {# tournament} other {# tournaments}}"
-msgstr "{tournaments, plural, one {# torneo} other {# torneos}}"
 
 #: src/pages/player/components/MediaTab.tsx
 msgid "{videoCount, plural, one {# video} other {# videos}}"
@@ -1085,6 +1090,11 @@ msgstr "No se pudieron cargar los videos y las noticias en este momento."
 #: src/pages/tournament/components/MediaTab.tsx
 msgid "Couldn’t load videos from YouTube right now."
 msgstr "No se pudieron cargar los videos de YouTube en este momento."
+
+#. Badge in the Race to Finals: in the top 8, but not qualifying for the World Tour Finals because of the limit of 2 players or pairs per country
+#: src/components/player/Rank.tsx
+msgid "Country limit"
+msgstr "Límite por país"
 
 #. Match filters: label above the court number chips
 #. Match filters: label above the court number chips
@@ -2246,6 +2256,11 @@ msgstr "Próximo · {when}"
 msgid "Next event"
 msgstr "Torneo siguiente"
 
+#. Accessible label of the next page button in the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Next page"
+msgstr "Página siguiente"
+
 #. Hover card kicker: the linked tournament is in the next season
 #. Small label above the opening tournament of next year’s World Tour, shown once this season has no events left
 #: src/pages/about/constants.ts
@@ -2548,12 +2563,22 @@ msgstr "Cae en 1/32"
 msgid "Out · SF"
 msgstr "Cae en semis"
 
+#. Tooltip in the Race to Finals ranking (the season ranking that decides who plays the World Tour Finals): the player is below 8th place but still qualifies, because some players above are left out by the limit of 2 per country
+#: src/constants.ts
+msgid "Outside the top 8, but qualifying: a country above already has 2 players or pairs in the field (max. 2 per country)"
+msgstr "Fuera del top 8, pero se clasifica: un país por delante ya tiene 2 jugadores o parejas clasificados (máx. 2 por país)"
+
 #. Player profile tab: summary of the player
 #. Tournament page tab: dates, venue, schedule and past winners
 #: src/pages/player/constants.ts
 #: src/pages/tournament/constants.ts
 msgid "Overview"
 msgstr "Resumen"
+
+#. Accessible label of a page number button in the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Page {n}"
+msgstr "Página {n}"
 
 #. Browser tab title for a missing page, tournament, player or story
 #: src/utils/meta.ts
@@ -2685,6 +2710,11 @@ msgstr "Previa"
 msgid "Previous event"
 msgstr "Torneo anterior"
 
+#. Accessible label of the previous page button in the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Previous page"
+msgstr "Página anterior"
+
 #. Hover card kicker: the linked tournament is in the previous season
 #: src/pages/tournament/components/TournamentHeader.tsx
 msgid "Previous season"
@@ -2734,11 +2764,6 @@ msgstr "Foto de perfil"
 msgid "Provisional"
 msgstr "Provisional"
 
-#. Unit after ranking points; short for points
-#: src/pages/rankings/components/Podium.tsx
-msgid "pts"
-msgstr "pts"
-
 #. Very short day timeline label for the qualifying rounds (abbreviation of Qualifying)
 #: src/pages/tournament/constants.ts
 msgid "Q"
@@ -2765,6 +2790,11 @@ msgstr "1/4"
 #: src/pages/about/constants.ts
 msgid "Qualification line"
 msgstr "Línea de clasificación"
+
+#. Divider in the Race to Finals list: the players above it qualify for the World Tour Finals. It sits below 8th place because some players in the top 8 are left out by the limit per country
+#: src/pages/rankings/components/RankingList.tsx
+msgid "Qualification line · {spots} qualify, max. {quota} per country"
+msgstr "Línea de clasificación · se clasifican {spots}, máx. {quota} por país"
 
 #. Divider in the Race to Finals list: players above it qualify for the World Tour Finals
 #: src/pages/rankings/components/RankingList.tsx
@@ -2931,10 +2961,10 @@ msgstr "Raqueta"
 msgid "Rank"
 msgstr "Puesto"
 
-#. Accessible label of the podium medal: ranking position
-#: src/pages/rankings/components/Podium.tsx
-msgid "Rank {rank}"
-msgstr "Puesto {rank}"
+#. Accessible label of the page controls below the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Ranking pages"
+msgstr "Páginas del ranking"
 
 #. Caption under the ranking points total; each bar is one tournament (event); discipline is e.g. Men’s singles
 #: src/pages/player/components/RankTrend.tsx
@@ -3698,11 +3728,6 @@ msgstr "Los {spots} primeros se clasifican para las World Tour Finals · máx. {
 msgid "Top {spots} qualify for the World Tour Finals in {city} · max. {quota} per country"
 msgstr "Los {spots} primeros se clasifican para las World Tour Finals de {city} · máx. {quota} por país"
 
-#. Accessible label of the podium of the top three ranked
-#: src/pages/rankings/components/Podium.tsx
-msgid "Top 3"
-msgstr "Top 3"
-
 #. Videos tab section: best rallies and shots of the day
 #: src/pages/tournament/components/media/sections.ts
 msgid "Top plays"
@@ -4177,3 +4202,4 @@ msgstr "Acercar al torneo en vivo"
 #: src/pages/about/components/MapControls.tsx
 msgid "Zoom to the next tournament"
 msgstr "Acercar al próximo torneo"
+

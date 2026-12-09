@@ -227,6 +227,16 @@ msgstr "{event} 경기는 아직 오늘의 경기 일정 데이터에 없습니�
 msgid "{events, plural, one {# event} other {# events}} · {titles, plural, one {# title} other {# titles}}"
 msgstr "{events, plural, other {대회 #개}} · {titles, plural, other {타이틀 #개}}"
 
+#. Ranking list pages: the pairs shown on this page, e.g. “51–100 of 355 pairs”
+#: src/pages/rankings/components/Pager.tsx
+msgid "{from}–{to} of {total, plural, one {# pair} other {# pairs}}"
+msgstr "{total, plural, other {#개 조}} 중 {from}–{to}"
+
+#. Ranking list pages: the players shown on this page, e.g. “51–100 of 293 players”
+#: src/pages/rankings/components/Pager.tsx
+msgid "{from}–{to} of {total, plural, one {# player} other {# players}}"
+msgstr "{total, plural, other {#명}} 중 {from}–{to}"
+
 #. The two sides of a match, e.g. "Axelsen vs Shi"
 #. The two sides of a match, e.g. “Axelsen vs Shi”
 #: src/components/match/FollowRow.tsx
@@ -420,11 +430,6 @@ msgstr "{total, plural, other {#개 조}}"
 #: src/pages/rankings/components/FilterBar.tsx
 msgid "{total, plural, one {# player} other {# players}}"
 msgstr "{total, plural, other {#명}}"
-
-#. Number of tournaments counted in the ranking
-#: src/pages/rankings/components/Podium.tsx
-msgid "{tournaments, plural, one {# tournament} other {# tournaments}}"
-msgstr "{tournaments, plural, other {대회 #개}}"
 
 #: src/pages/player/components/MediaTab.tsx
 msgid "{videoCount, plural, one {# video} other {# videos}}"
@@ -1085,6 +1090,11 @@ msgstr "지금은 동영상과 뉴스를 불러올 수 없습니다."
 #: src/pages/tournament/components/MediaTab.tsx
 msgid "Couldn’t load videos from YouTube right now."
 msgstr "지금은 YouTube 동영상을 불러올 수 없습니다."
+
+#. Badge in the Race to Finals: in the top 8, but not qualifying for the World Tour Finals because of the limit of 2 players or pairs per country
+#: src/components/player/Rank.tsx
+msgid "Country limit"
+msgstr "국가당 제한"
 
 #. Match filters: label above the court number chips
 #. Match filters: label above the court number chips
@@ -2246,6 +2256,11 @@ msgstr "다음 · {when}"
 msgid "Next event"
 msgstr "다음 대회"
 
+#. Accessible label of the next page button in the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Next page"
+msgstr "다음 페이지"
+
 #. Hover card kicker: the linked tournament is in the next season
 #. Small label above the opening tournament of next year’s World Tour, shown once this season has no events left
 #: src/pages/about/constants.ts
@@ -2548,12 +2563,22 @@ msgstr "64강 탈락"
 msgid "Out · SF"
 msgstr "4강 탈락"
 
+#. Tooltip in the Race to Finals ranking (the season ranking that decides who plays the World Tour Finals): the player is below 8th place but still qualifies, because some players above are left out by the limit of 2 per country
+#: src/constants.ts
+msgid "Outside the top 8, but qualifying: a country above already has 2 players or pairs in the field (max. 2 per country)"
+msgstr "상위 8위 밖이지만 진출권 있음: 위 순위의 한 국가가 이미 2명(조)을 채움 (국가당 최대 2명)"
+
 #. Player profile tab: summary of the player
 #. Tournament page tab: dates, venue, schedule and past winners
 #: src/pages/player/constants.ts
 #: src/pages/tournament/constants.ts
 msgid "Overview"
 msgstr "개요"
+
+#. Accessible label of a page number button in the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Page {n}"
+msgstr "{n}페이지"
 
 #. Browser tab title for a missing page, tournament, player or story
 #: src/utils/meta.ts
@@ -2685,6 +2710,11 @@ msgstr "프리뷰"
 msgid "Previous event"
 msgstr "이전 대회"
 
+#. Accessible label of the previous page button in the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Previous page"
+msgstr "이전 페이지"
+
 #. Hover card kicker: the linked tournament is in the previous season
 #: src/pages/tournament/components/TournamentHeader.tsx
 msgid "Previous season"
@@ -2734,11 +2764,6 @@ msgstr "프로필 사진"
 msgid "Provisional"
 msgstr "잠정"
 
-#. Unit after ranking points; short for points
-#: src/pages/rankings/components/Podium.tsx
-msgid "pts"
-msgstr "점"
-
 #. Very short day timeline label for the qualifying rounds (abbreviation of Qualifying)
 #: src/pages/tournament/constants.ts
 msgid "Q"
@@ -2765,6 +2790,11 @@ msgstr "8강"
 #: src/pages/about/constants.ts
 msgid "Qualification line"
 msgstr "진출선"
+
+#. Divider in the Race to Finals list: the players above it qualify for the World Tour Finals. It sits below 8th place because some players in the top 8 are left out by the limit per country
+#: src/pages/rankings/components/RankingList.tsx
+msgid "Qualification line · {spots} qualify, max. {quota} per country"
+msgstr "진출선 · {spots}명(조) 진출, 국가당 최대 {quota}"
 
 #. Divider in the Race to Finals list: players above it qualify for the World Tour Finals
 #: src/pages/rankings/components/RankingList.tsx
@@ -2931,10 +2961,10 @@ msgstr "라켓"
 msgid "Rank"
 msgstr "순위"
 
-#. Accessible label of the podium medal: ranking position
-#: src/pages/rankings/components/Podium.tsx
-msgid "Rank {rank}"
-msgstr "{rank}위"
+#. Accessible label of the page controls below the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Ranking pages"
+msgstr "랭킹 페이지"
 
 #. Caption under the ranking points total; each bar is one tournament (event); discipline is e.g. Men’s singles
 #: src/pages/player/components/RankTrend.tsx
@@ -3698,11 +3728,6 @@ msgstr "상위 {spots}위 World Tour Finals 진출 · 국가당 최대 {quota}"
 msgid "Top {spots} qualify for the World Tour Finals in {city} · max. {quota} per country"
 msgstr "상위 {spots}위 {city} World Tour Finals 진출 · 국가당 최대 {quota}"
 
-#. Accessible label of the podium of the top three ranked
-#: src/pages/rankings/components/Podium.tsx
-msgid "Top 3"
-msgstr "TOP 3"
-
 #. Videos tab section: best rallies and shots of the day
 #: src/pages/tournament/components/media/sections.ts
 msgid "Top plays"
@@ -4177,3 +4202,4 @@ msgstr "진행 중인 대회로 확대"
 #: src/pages/about/components/MapControls.tsx
 msgid "Zoom to the next tournament"
 msgstr "다음 대회로 확대"
+

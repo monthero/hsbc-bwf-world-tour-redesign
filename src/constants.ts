@@ -249,6 +249,13 @@ export const TOUR_CYCLES: readonly { from: number; to: number; super100: 'pathwa
   { from: 2023, to: 2026, super100: 'pathway' },
   { from: 2027, to: 2030, super100: 'tour' },
 ];
+export const MOVED_IN_TIP = msg({
+  message:
+    'Outside the top 8, but qualifying: a country above already has 2 players or pairs in the field (max. 2 per country)',
+  comment:
+    'Tooltip in the Race to Finals ranking (the season ranking that decides who plays the World Tour Finals): the player is below 8th place but still qualifies, because some players above are left out by the limit of 2 per country',
+});
+
 export const NOT_QUALIFY_TIP = msg({
   message: 'In the top 8, but two players from the same country rank higher — not qualifying (max. 2 per country)',
   comment:

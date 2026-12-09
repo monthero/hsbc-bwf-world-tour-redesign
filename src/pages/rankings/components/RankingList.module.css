@@ -154,11 +154,6 @@ td.points {
   padding: 0;
 }
 
-.spacer {
-  padding: 0;
-  border: 0;
-}
-
 @mixin smaller-than $mantine-breakpoint-sm {
   .row {
     display: grid;
@@ -196,6 +191,10 @@ td.points {
           background: none;
         }
       }
+    }
+
+    &[data-qualify='blocked'] {
+      padding-inline-start: 10px;
     }
 
     &[data-qualify='qualified'] td,

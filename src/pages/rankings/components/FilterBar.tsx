@@ -1,7 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { clsx } from 'clsx';
-import { memo } from 'react';
+import { memo, type Ref } from 'react';
 
 import { CountSelect } from '~/components/filters';
 import { SearchField, StickyBar } from '~/components/ui';
@@ -40,7 +40,8 @@ export const FilterBar = memo<{
   shown: number;
   total: number;
   doubles: boolean;
-}>(({ query, onQuery, cc, onCountry, countries, shown, total, doubles }) => {
+  barRef?: Ref<HTMLDivElement>;
+}>(({ query, onQuery, cc, onCountry, countries, shown, total, doubles, barRef }) => {
   const { t, i18n } = useLingui();
   const count = formatNumber(shown);
   const all = shown === total;
@@ -48,7 +49,7 @@ export const FilterBar = memo<{
   if (doubles) summary = i18n._({ ...(all ? PAIRS : PAIRS_SHOWN), values: { count, total } });
   else summary = i18n._({ ...(all ? PLAYERS : PLAYERS_SHOWN), values: { count, total } });
   return (
-    <StickyBar glass zIndex={5}>
+    <StickyBar ref={barRef} glass zIndex={5}>
       <div className={clsx(utils.container, classes.inner)}>
         <SearchField
           value={query}

@@ -11,6 +11,7 @@ import { useIsMobile } from '~/hooks/useIsMobile';
 import { useRankingTable } from '~/hooks/useRankings';
 import type { EventCode, RankingKind, RankingTable, RankRow } from '~/types';
 import { countryOptions, searchTokens } from '~/utils/filter';
+import { headerOffset } from '~/utils/layout';
 import { isDoubles } from '~/utils/matches';
 import { RANKINGS_PAGE_META } from '~/utils/meta';
 import { STAY } from '~/utils/navigation';
@@ -18,9 +19,9 @@ import { buildRankRows } from '~/utils/rankings';
 
 import { FilterBar } from './components/FilterBar';
 import { Header } from './components/Header';
-import { Podium } from './components/Podium';
+import { Pager } from './components/Pager';
 import { RankingList } from './components/RankingList';
-import { DEFAULT_KIND, SEARCH_DEBOUNCE_MS } from './constants';
+import { DEFAULT_KIND, PAGE_SIZE, SEARCH_DEBOUNCE_MS } from './constants';
 import { filterRows } from './utils';
 
 import classes from './RankingsPage.module.css';
@@ -34,6 +35,16 @@ const DEBOUNCE = { delay: SEARCH_DEBOUNCE_MS, flushOnUnmount: true };
 
 const countriesOf = (r: RankRow) => r.countries;
 
+const PAGE_NAV = { resetScroll: false } as const;
+
+const scrollToList = (list: HTMLElement | null, bar: HTMLElement | null) => {
+  if (!list) return;
+  const offset = headerOffset() + (bar?.offsetHeight ?? 0);
+  const top = list.getBoundingClientRect().top;
+  if (top >= offset && top < window.innerHeight) return;
+  window.scrollTo({ top: Math.max(0, top + window.scrollY - offset) });
+};
+
 export const RankingsPage: FC = () => {
   const { kind = DEFAULT_KIND, ev = DEFAULT_EV } = route.useSearch();
   const navigate = route.useNavigate();
@@ -42,12 +53,13 @@ export const RankingsPage: FC = () => {
 
   const onKind = useCallback(
     (v: RankingKind | null) =>
-      v && void navigate({ search: (s) => ({ ...s, kind: v === DEFAULT_KIND ? undefined : v }), ...STAY }),
+      v &&
+      void navigate({ search: (s) => ({ ...s, kind: v === DEFAULT_KIND ? undefined : v, page: undefined }), ...STAY }),
     [navigate],
   );
   const onEv = useCallback(
     (v: EventCode | null) =>
-      v && void navigate({ search: (s) => ({ ...s, ev: v === DEFAULT_EV ? undefined : v }), ...STAY }),
+      v && void navigate({ search: (s) => ({ ...s, ev: v === DEFAULT_EV ? undefined : v, page: undefined }), ...STAY }),
     [navigate],
   );
 
@@ -61,10 +73,12 @@ export const RankingsPage: FC = () => {
 
 const Category: FC<{ table: RankingTable; ev: EventCode }> = ({ table, ev }) => {
   const isMobile = useIsMobile();
-  const { q = '', cc } = route.useSearch();
+  const { q = '', cc, page = 1 } = route.useSearch();
   const navigate = route.useNavigate();
   const [query, setQuery] = useState(q);
   const pushed = useRef(q);
+  const listRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const deferred = useDeferredValue(query);
   const race = table.kind === 'race';
   const doubles = isDoubles(ev);
@@ -75,10 +89,13 @@ const Category: FC<{ table: RankingTable; ev: EventCode }> = ({ table, ev }) => 
   const tokens = useMemo(() => searchTokens(deferred), [deferred]);
   const filtered = useMemo(() => filterRows(rows, tokens, cc), [rows, tokens, cc]);
   const narrowed = filtered !== rows;
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = query.trim() === q.trim() ? Math.min(page, pages) : 1;
+  const shown = useMemo(() => filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE), [filtered, current]);
 
   const pushQuery = useDebouncedCallback((v: string) => {
     pushed.current = v.trim();
-    void navigate({ search: (s) => ({ ...s, q: pushed.current || undefined }), ...STAY });
+    void navigate({ search: (s) => ({ ...s, q: pushed.current || undefined, page: undefined }), ...STAY });
   }, DEBOUNCE);
 
   useEffect(() => {
@@ -95,15 +112,22 @@ const Category: FC<{ table: RankingTable; ev: EventCode }> = ({ table, ev }) => 
     [pushQuery],
   );
   const onCountry = useCallback(
-    (v: string | undefined) => void navigate({ search: (s) => ({ ...s, cc: v }), ...STAY }),
+    (v: string | undefined) => void navigate({ search: (s) => ({ ...s, cc: v, page: undefined }), ...STAY }),
     [navigate],
   );
   const onClear = useCallback(() => {
     setQuery('');
     pushQuery.cancel();
     pushed.current = '';
-    void navigate({ search: (s) => ({ ...s, q: undefined, cc: undefined }), ...STAY });
+    void navigate({ search: (s) => ({ ...s, q: undefined, cc: undefined, page: undefined }), ...STAY });
   }, [navigate, pushQuery]);
+  const onPage = useCallback(
+    (p: number) => {
+      scrollToList(listRef.current, barRef.current);
+      void navigate({ search: (s) => ({ ...s, page: p > 1 ? p : undefined }), ...PAGE_NAV });
+    },
+    [navigate],
+  );
 
   if (!rows.length) {
     const discipline = EVENT_NAMES[ev].toLowerCase();
@@ -120,7 +144,6 @@ const Category: FC<{ table: RankingTable; ev: EventCode }> = ({ table, ev }) => 
 
   return (
     <>
-      <Podium rows={rows} />
       <FilterBar
         query={query}
         onQuery={onQuery}
@@ -130,18 +153,28 @@ const Category: FC<{ table: RankingTable; ev: EventCode }> = ({ table, ev }) => 
         shown={filtered.length}
         total={rows.length}
         doubles={doubles}
+        barRef={barRef}
       />
-      <main className={clsx(utils.container, classes.main)}>
+      <main ref={listRef} className={clsx(utils.container, classes.main)}>
         {filtered.length ? (
-          <RankingList
-            key={`${cc ?? ''}|${tokens.join(' ')}`}
-            rows={filtered}
-            caption={`${table.name} · ${EVENT_NAMES[ev]}`}
-            doubles={doubles}
-            avatars={!isMobile}
-            played={played}
-            showCutoff={race && !narrowed}
-          />
+          <>
+            <RankingList
+              rows={shown}
+              caption={`${table.name} · ${EVENT_NAMES[ev]}`}
+              doubles={doubles}
+              wide={!isMobile}
+              played={played}
+              showCutoff={race && !narrowed}
+            />
+            <Pager
+              page={current}
+              size={PAGE_SIZE}
+              total={filtered.length}
+              doubles={doubles}
+              compact={isMobile}
+              onChange={onPage}
+            />
+          </>
         ) : (
           <EmptyState>
             {doubles ? (

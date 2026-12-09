@@ -227,6 +227,16 @@ msgstr "今日赛程数据中尚无{event}。"
 msgid "{events, plural, one {# event} other {# events}} · {titles, plural, one {# title} other {# titles}}"
 msgstr "{events, plural, other {# 站赛事}} · {titles, plural, other {# 个冠军}}"
 
+#. Ranking list pages: the pairs shown on this page, e.g. “51–100 of 355 pairs”
+#: src/pages/rankings/components/Pager.tsx
+msgid "{from}–{to} of {total, plural, one {# pair} other {# pairs}}"
+msgstr "第 {from}–{to} 名，共 {total, plural, other {# 对组合}}"
+
+#. Ranking list pages: the players shown on this page, e.g. “51–100 of 293 players”
+#: src/pages/rankings/components/Pager.tsx
+msgid "{from}–{to} of {total, plural, one {# player} other {# players}}"
+msgstr "第 {from}–{to} 名，共 {total, plural, other {# 名球员}}"
+
 #. The two sides of a match, e.g. "Axelsen vs Shi"
 #. The two sides of a match, e.g. “Axelsen vs Shi”
 #: src/components/match/FollowRow.tsx
@@ -420,11 +430,6 @@ msgstr "{total, plural, other {# 对组合}}"
 #: src/pages/rankings/components/FilterBar.tsx
 msgid "{total, plural, one {# player} other {# players}}"
 msgstr "{total, plural, other {# 名球员}}"
-
-#. Number of tournaments counted in the ranking
-#: src/pages/rankings/components/Podium.tsx
-msgid "{tournaments, plural, one {# tournament} other {# tournaments}}"
-msgstr "{tournaments, plural, other {# 站赛事}}"
 
 #: src/pages/player/components/MediaTab.tsx
 msgid "{videoCount, plural, one {# video} other {# videos}}"
@@ -1085,6 +1090,11 @@ msgstr "暂时无法加载视频和新闻。"
 #: src/pages/tournament/components/MediaTab.tsx
 msgid "Couldn’t load videos from YouTube right now."
 msgstr "暂时无法从 YouTube 加载视频。"
+
+#. Badge in the Race to Finals: in the top 8, but not qualifying for the World Tour Finals because of the limit of 2 players or pairs per country
+#: src/components/player/Rank.tsx
+msgid "Country limit"
+msgstr "受名额限制"
 
 #. Match filters: label above the court number chips
 #. Match filters: label above the court number chips
@@ -2246,6 +2256,11 @@ msgstr "下一站 · {when}"
 msgid "Next event"
 msgstr "下一站"
 
+#. Accessible label of the next page button in the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Next page"
+msgstr "下一页"
+
 #. Hover card kicker: the linked tournament is in the next season
 #. Small label above the opening tournament of next year’s World Tour, shown once this season has no events left
 #: src/pages/about/constants.ts
@@ -2548,12 +2563,22 @@ msgstr "止步64强"
 msgid "Out · SF"
 msgstr "止步4强"
 
+#. Tooltip in the Race to Finals ranking (the season ranking that decides who plays the World Tour Finals): the player is below 8th place but still qualifies, because some players above are left out by the limit of 2 per country
+#: src/constants.ts
+msgid "Outside the top 8, but qualifying: a country above already has 2 players or pairs in the field (max. 2 per country)"
+msgstr "虽在前 8 名之外，但可晋级：排名更高的某个国家/地区已有 2 名选手或 2 对组合入围（每个国家/地区最多 2 席）"
+
 #. Player profile tab: summary of the player
 #. Tournament page tab: dates, venue, schedule and past winners
 #: src/pages/player/constants.ts
 #: src/pages/tournament/constants.ts
 msgid "Overview"
 msgstr "概览"
+
+#. Accessible label of a page number button in the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Page {n}"
+msgstr "第 {n} 页"
 
 #. Browser tab title for a missing page, tournament, player or story
 #: src/utils/meta.ts
@@ -2685,6 +2710,11 @@ msgstr "赛前"
 msgid "Previous event"
 msgstr "上一站"
 
+#. Accessible label of the previous page button in the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Previous page"
+msgstr "上一页"
+
 #. Hover card kicker: the linked tournament is in the previous season
 #: src/pages/tournament/components/TournamentHeader.tsx
 msgid "Previous season"
@@ -2734,11 +2764,6 @@ msgstr "头像"
 msgid "Provisional"
 msgstr "暂定"
 
-#. Unit after ranking points; short for points
-#: src/pages/rankings/components/Podium.tsx
-msgid "pts"
-msgstr "积分"
-
 #. Very short day timeline label for the qualifying rounds (abbreviation of Qualifying)
 #: src/pages/tournament/constants.ts
 msgid "Q"
@@ -2765,6 +2790,11 @@ msgstr "8强"
 #: src/pages/about/constants.ts
 msgid "Qualification line"
 msgstr "晋级线"
+
+#. Divider in the Race to Finals list: the players above it qualify for the World Tour Finals. It sits below 8th place because some players in the top 8 are left out by the limit per country
+#: src/pages/rankings/components/RankingList.tsx
+msgid "Qualification line · {spots} qualify, max. {quota} per country"
+msgstr "晋级线 · {spots} 名晋级，每个国家/地区最多 {quota} 席"
 
 #. Divider in the Race to Finals list: players above it qualify for the World Tour Finals
 #: src/pages/rankings/components/RankingList.tsx
@@ -2931,10 +2961,10 @@ msgstr "球拍"
 msgid "Rank"
 msgstr "排名"
 
-#. Accessible label of the podium medal: ranking position
-#: src/pages/rankings/components/Podium.tsx
-msgid "Rank {rank}"
-msgstr "第{rank}名"
+#. Accessible label of the page controls below the ranking list
+#: src/pages/rankings/components/Pager.tsx
+msgid "Ranking pages"
+msgstr "排名分页"
 
 #. Caption under the ranking points total; each bar is one tournament (event); discipline is e.g. Men’s singles
 #: src/pages/player/components/RankTrend.tsx
@@ -3698,11 +3728,6 @@ msgstr "前 {spots} 名晋级世界巡回赛总决赛 · 每个国家/地区最�
 msgid "Top {spots} qualify for the World Tour Finals in {city} · max. {quota} per country"
 msgstr "前 {spots} 名晋级在 {city} 举行的世界巡回赛总决赛 · 每个国家/地区最多 {quota} 席"
 
-#. Accessible label of the podium of the top three ranked
-#: src/pages/rankings/components/Podium.tsx
-msgid "Top 3"
-msgstr "前三名"
-
 #. Videos tab section: best rallies and shots of the day
 #: src/pages/tournament/components/media/sections.ts
 msgid "Top plays"
@@ -4177,3 +4202,4 @@ msgstr "缩放至正在进行的赛事"
 #: src/pages/about/components/MapControls.tsx
 msgid "Zoom to the next tournament"
 msgstr "缩放至下一站赛事"
+

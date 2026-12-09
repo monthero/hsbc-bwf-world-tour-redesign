@@ -3,8 +3,8 @@ import { clsx } from 'clsx';
 import { memo, type FC } from 'react';
 
 import { EventTag } from '~/components/match';
-import { IconCheck, IconCheckCircle, Tip } from '~/components/ui';
-import { EVENT_NAMES, NOT_QUALIFY_TIP } from '~/constants';
+import { IconBlocked, IconCheck, IconCheckCircle, Tip } from '~/components/ui';
+import { EVENT_NAMES, MOVED_IN_TIP, NOT_QUALIFY_TIP, QUALIFY_SPOTS } from '~/constants';
 import { useFinalsCity } from '~/hooks/useTournaments';
 import type { OtherPair, RankView } from '~/types';
 import { changeDir, formatChange, formatRank } from '~/utils/format';
@@ -40,10 +40,11 @@ const QUALIFIER = (
   </Trans>
 );
 
-const QualifiedBadge: FC<{ long?: boolean }> = ({ long }) => {
+const QualifiedBadge: FC<{ long?: boolean; movedIn: boolean }> = ({ long, movedIn }) => {
   const city = useFinalsCity();
+  const { i18n } = useLingui();
   return (
-    <Tip label={qualifyTip(city)}>
+    <Tip label={movedIn ? i18n._(MOVED_IN_TIP) : qualifyTip(city)}>
       <span className={classes.q}>
         {long ? (
           <>
@@ -61,24 +62,42 @@ const QualifiedBadge: FC<{ long?: boolean }> = ({ long }) => {
   );
 };
 
-export const QualifyMark: FC<{ qualified?: boolean; blocked?: boolean; long?: boolean }> = ({
+const BlockedBadge: FC<{ long?: boolean }> = ({ long }) => {
+  const { i18n } = useLingui();
+  return (
+    <Tip label={i18n._(NOT_QUALIFY_TIP)}>
+      <span className={classes.qOut}>
+        {long ? (
+          <>
+            <Trans comment="Badge in the Race to Finals: in the top 8, but not qualifying for the World Tour Finals because of the limit of 2 players or pairs per country">
+              Country limit
+            </Trans>
+            <IconBlocked size={13} />
+          </>
+        ) : (
+          <>
+            <IconBlocked size={12} />
+            {QUALIFIER}
+          </>
+        )}
+      </span>
+    </Tip>
+  );
+};
+
+export const QualifyMark: FC<{ qualified?: boolean; blocked?: boolean; rank?: number; long?: boolean }> = ({
   qualified,
   blocked,
+  rank = 0,
   long,
 }) => {
-  const { i18n } = useLingui();
-  if (qualified) return <QualifiedBadge long={long} />;
-  if (blocked)
-    return (
-      <Tip label={i18n._(NOT_QUALIFY_TIP)}>
-        <span className={classes.qOut}>{QUALIFIER}</span>
-      </Tip>
-    );
+  if (qualified) return <QualifiedBadge long={long} movedIn={rank > QUALIFY_SPOTS} />;
+  if (blocked) return <BlockedBadge long={long} />;
   return null;
 };
 
 export const RaceQualifier: FC<{ rank: RankView; long?: boolean }> = ({ rank: k, long }) => (
-  <QualifyMark qualified={k.race?.qualified} blocked={k.race?.blocked} long={long} />
+  <QualifyMark qualified={k.race?.qualified} blocked={k.race?.blocked} rank={k.race?.rank} long={long} />
 );
 
 export const OtherPairs = memo<{ pairs: readonly OtherPair[]; className?: string }>(({ pairs, className }) =>

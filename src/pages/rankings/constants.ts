@@ -25,6 +25,6 @@ export const KIND_OPTIONS: readonly LazyOption<RankingKind>[] = [
   },
 ];
 
-export const PODIUM_MEDALS = ['gold', 'silver', 'bronze'] as const;
-
 export const SEARCH_DEBOUNCE_MS = 250;
+
+export const PAGE_SIZE = 50;

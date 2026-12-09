@@ -55,7 +55,7 @@ const RaceRow = memo<{ row: RankRow; out: boolean; settled: boolean }>(({ row, o
   <li className={classes.row} data-out={out || undefined} data-qualify={row.qualify ?? undefined}>
     <span className={clsx(utils.num, classes.rank)}>{row.rank}</span>
     <RankedNames players={row.players} truncate className={classes.names} />
-    <QualifyMark qualified={settled && isQualified(row)} blocked={row.qualify === 'blocked'} />
+    <QualifyMark qualified={settled && isQualified(row)} blocked={row.qualify === 'blocked'} rank={row.rank} />
     <span className={clsx(utils.num, classes.points)}>{formatNumber(row.points)}</span>
   </li>
 ));
