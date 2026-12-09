@@ -8,6 +8,7 @@ import {
   gameDone,
   livePhase,
   matchScoring,
+  liveStage,
   liveStatus,
   pointCall,
   pointCallKind,
@@ -53,6 +54,7 @@ export interface LiveView {
   games: readonly Game[];
   gameNo: number;
   status: LiveStatus | null;
+  stage: LiveStatus;
   server: string | null;
   receiver: string | null;
   sides: readonly [SideView, SideView];
@@ -112,6 +114,7 @@ export const toLiveView = (
     games: m.games,
     gameNo,
     status: liveStatus(m),
+    stage: liveStage(m),
     server: servingPlayer(m, server),
     receiver: receivingPlayer(m, server, receiver),
     sides: [sideView(m, 0, phase, stats, game, challenge, saved), sideView(m, 1, phase, stats, game, challenge, saved)],

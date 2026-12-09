@@ -58,13 +58,6 @@
   color: var(--bwf-text);
 }
 
-.headEnd {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .board {
   --prev-w: 34px;
   --now-w: 58px;
@@ -298,33 +291,6 @@
 
   @media (pointer: coarse) {
     --foot-h: 36px;
-  }
-}
-
-.foot {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--bwf-muted);
-}
-
-.footValues {
-  display: inline-flex;
-  gap: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--bwf-faint);
-
-  > [data-lead] {
-    font-weight: 700;
-    color: var(--bwf-text);
   }
 }
 

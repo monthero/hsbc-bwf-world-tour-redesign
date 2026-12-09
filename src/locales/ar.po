@@ -1543,9 +1543,11 @@ msgid "G{n}"
 msgstr "ش{n}"
 
 #. Live score: the game being played, e.g. “Game 2”. A badminton match is best of three games
+#. Live score: the game being played, e.g. “Game 2”. A badminton match is best of three games
 #. Match stats tab for one game of the match, e.g. Game 2
 #: src/components/match/detail/StatsPanel.tsx
 #: src/components/match/showdown/liveView.ts
+#: src/utils/live.ts
 msgid "Game {game}"
 msgstr "الشوط {game}"
 
@@ -1754,6 +1756,11 @@ msgstr "تثبيت التطبيق"
 #: src/pages/tournament/components/players/CountryCard.tsx
 msgid "International pairs"
 msgstr "ثنائيات من دول مختلفة"
+
+#. Live match status: the short mid-game break, taken when the leading side reaches half the game score
+#: src/utils/live.ts
+msgid "Interval"
+msgstr "استراحة"
 
 #. Player profile fact: when the player first competed internationally. "Intl." is short for international
 #: src/utils/players.ts
@@ -4072,6 +4079,11 @@ msgstr "انسحاب قبل المباراة"
 #: src/utils/matches.ts
 msgid "Walkover · {team} withdrew before the match"
 msgstr "انسحاب · انسحب {team} قبل المباراة"
+
+#. Live match status: the players are on court warming up and no rally has been played yet
+#: src/utils/live.ts
+msgid "Warm-up"
+msgstr "الإحماء"
 
 #: src/components/media/labels.ts
 msgid "Watch on YouTube"

@@ -189,7 +189,7 @@ export const reviewBy = (m: Match): Side | null =>
 
 export interface LiveStatus {
   label: string;
-  tone: 'green' | 'gold' | 'blue';
+  tone: 'green' | 'gold' | 'blue' | 'silver';
 }
 
 const gamesWon = (m: Match, side: Side) => m.games.filter((g) => gameWon(g, side)).length;
@@ -216,6 +216,44 @@ export const liveStatus = (m: Match): LiveStatus | null => {
     }),
     tone: 'blue',
   };
+};
+
+const atInterval = (m: Match, g: Game) => {
+  const mid = Math.ceil(matchScoring(m).to / 2);
+  return SIDES.some((x) => g[x] === mid && g[opposite(x)] < mid && m.lastPoint === x + 1);
+};
+
+export const liveStage = (m: Match): LiveStatus => {
+  if (livePhase(m) === 'play' && !(m.pause && reviewBy(m) === null)) {
+    const g = m.current;
+    if (!m.games.length && (!g || !(g[0] || g[1])))
+      return {
+        label: t({
+          message: 'Warm-up',
+          comment: 'Live match status: the players are on court warming up and no rally has been played yet',
+        }),
+        tone: 'silver',
+      };
+    if (g && atInterval(m, g))
+      return {
+        label: t({
+          message: 'Interval',
+          comment:
+            'Live match status: the short mid-game break, taken when the leading side reaches half the game score',
+        }),
+        tone: 'gold',
+      };
+  }
+  const game = m.games.length + 1;
+  return (
+    liveStatus(m) ?? {
+      label: t({
+        message: `Game ${game}`,
+        comment: 'Live score: the game being played, e.g. “Game 2”. A badminton match is best of three games',
+      }),
+      tone: 'silver',
+    }
+  );
 };
 
 export const servingPlayer = (m: Match, server: LiveServer | undefined) =>

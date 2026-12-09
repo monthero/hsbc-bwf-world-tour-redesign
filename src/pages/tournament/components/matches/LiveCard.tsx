@@ -19,7 +19,7 @@ import { PlayerAvatar, RankSeed } from '~/components/player';
 import { CardHit, Duration, StatusChip, type StatusTone } from '~/components/ui';
 import { useHasPhoto } from '~/hooks/usePlayers';
 import type { EventCode, Game, Match, Player, Side } from '~/types';
-import { CHALLENGE_LABELS, CHALLENGE_REVIEW, GAME_SHORT, LONGEST_RUN, type ChallengeOutcome } from '~/utils/live';
+import { CHALLENGE_LABELS, CHALLENGE_REVIEW, GAME_SHORT, type ChallengeOutcome } from '~/utils/live';
 import { gameWon, matchTitle } from '~/utils/matches';
 
 import type { LiveView, SideView } from './liveView';
@@ -92,17 +92,6 @@ const GameHead: FC<{ n: number; className: string | undefined }> = ({ n, classNa
   return <span className={className}>{i18n._({ ...GAME_SHORT, values: { n } })}</span>;
 };
 
-const FootStat: FC<{ label: string; a: number; b: number }> = ({ label, a, b }) => (
-  <span className={classes.foot}>
-    {label}
-    <span className={clsx(classes.footValues, utils.ltr)}>
-      <span data-lead={a > b || undefined}>{a}</span>
-      <span>–</span>
-      <span data-lead={b > a || undefined}>{b}</span>
-    </span>
-  </span>
-);
-
 export const LiveCard = memo<{
   match: Match;
   view: LiveView;
@@ -111,11 +100,10 @@ export const LiveCard = memo<{
   className?: string;
   ref?: Ref<HTMLDivElement>;
 }>(({ match: m, view: v, stream, onOpen, className, ref }) => {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const hasPhoto = useHasPhoto();
   const [a, b] = v.sides;
   const photos = a.team.players.every(hasPhoto) && b.team.players.every(hasPhoto);
-  const runs = !!a.stats && !!b.stats;
   const { court, gameNo } = v;
   const title = matchTitle(m);
   const cols = useMemo(
@@ -148,10 +136,7 @@ export const LiveCard = memo<{
             <RoundTag match={m} />
           </span>
         </span>
-        <span className={classes.headEnd}>
-          {v.status && <StatusChip tone={v.status.tone}>{v.status.label}</StatusChip>}
-          <Duration min={v.durationMin} />
-        </span>
+        <Duration min={v.durationMin} />
       </div>
       <div className={classes.board} style={cols}>
         <div className={classes.row} data-head>
@@ -165,12 +150,10 @@ export const LiveCard = memo<{
         <TeamRow view={v} side={a} event={m.event} photos={photos} />
         <TeamRow view={v} side={b} event={m.event} photos={photos} />
       </div>
-      {(runs || stream) && (
-        <div className={classes.footer}>
-          {a.stats && b.stats && <FootStat label={i18n._(LONGEST_RUN)} a={a.stats.longestRun} b={b.stats.longestRun} />}
-          {stream && <WatchButton item={stream} className={classes.watch} />}
-        </div>
-      )}
+      <div className={classes.footer}>
+        <StatusChip tone={v.stage.tone}>{v.stage.label}</StatusChip>
+        {stream && <WatchButton item={stream} className={classes.watch} />}
+      </div>
     </div>
   );
 });
