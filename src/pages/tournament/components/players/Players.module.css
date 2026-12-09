@@ -157,16 +157,6 @@
   color: var(--bwf-faint);
 }
 
-.chevron {
-  flex: none;
-  color: var(--bwf-dim);
-  transition: transform 0.25s var(--bwf-ease);
-
-  &[data-open] {
-    transform: rotate(180deg);
-  }
-}
-
 .entry {
   position: relative;
   display: flex;

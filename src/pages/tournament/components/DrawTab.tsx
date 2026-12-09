@@ -1,20 +1,23 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { getRouteApi } from '@tanstack/react-router';
 import { clsx } from 'clsx';
 import { useCallback, useMemo, type FC } from 'react';
 
 import { FlagTipGroup } from '~/components/country';
 import { EmptyState, Segmented } from '~/components/ui';
-import { EVENT_NAMES, EVENT_OPTIONS } from '~/constants';
+import { EVENT_NAMES, EVENT_OPTIONS, GROUP_STAGE } from '~/constants';
 import { useIsMobile } from '~/hooks/useIsMobile';
 import { useTeamRank } from '~/hooks/useTeamRank';
+import { useMatchReplays } from '~/hooks/useTournamentMedia';
 import type { EventCode } from '~/types';
 import { isBigMatch } from '~/utils/rankings';
 
 import { useOpenMatch, useUpdateSearch } from '../hooks';
 import type { TabProps } from '../types';
-import { buildBracket, currentRound, hasDraw, type BracketBox } from './draw/bracket';
+import { buildBracket, currentRound, hasDraw, type DimTest, type DrawRoundId } from './draw/bracket';
 import { BracketView } from './draw/BracketView';
+import { buildGroups, seedKnockout } from './draw/groups';
+import { GroupStage, StageSection } from './draw/GroupStage';
 import { MobileDraw } from './draw/MobileDraw';
 import { FlameToggle } from './matches/FilterControls';
 
@@ -24,28 +27,53 @@ import utils from '~/styles/utils.module.css';
 
 const route = getRouteApi('/world-tour/$year/$slug');
 
-export const DrawTab: FC<TabProps> = ({ tournament, schedule, draw }) => {
+const FINALS_BRACKET: { from: DrawRoundId; grand: boolean } = { from: 'SF', grand: true };
+
+export const DrawTab: FC<TabProps> = ({ tournament, schedule, draw, groups }) => {
   const ev = route.useSearch({ select: (s) => s.draw ?? 'MS' });
   const round = route.useSearch({ select: (s) => s.round });
   const flame = route.useSearch({ select: (s) => !!s.flame });
   const teamRank = useTeamRank();
   const update = useUpdateSearch();
   const onOpen = useOpenMatch();
+  const replays = useMatchReplays(tournament);
   const mobile = useIsMobile();
+  const { i18n } = useLingui();
 
   const live = tournament.status === 'live';
   const event = EVENT_NAMES[ev];
-  const has = useMemo(() => hasDraw(schedule, draw, ev), [schedule, draw, ev]);
-  const bracket = useMemo(() => (has ? buildBracket(schedule, draw, ev, live) : null), [has, schedule, draw, ev, live]);
+  const stage = useMemo(() => buildGroups(schedule, groups, ev), [schedule, groups, ev]);
+  const finals = stage.length > 0;
+  const has = useMemo(() => finals || hasDraw(schedule, draw, ev), [finals, schedule, draw, ev]);
+  const bracket = useMemo(() => {
+    if (!has) return null;
+    if (!finals) return buildBracket(schedule, draw, ev, live);
+    return seedKnockout(buildBracket(schedule, draw, ev, live, { ...FINALS_BRACKET, compact: mobile }), stage);
+  }, [has, schedule, draw, ev, live, finals, stage, mobile]);
   const current = bracket ? currentRound(bracket, tournament.status) : 0;
 
   const onEvent = useCallback((v: EventCode | null) => v && update({ draw: v }), [update]);
   const onRound = useCallback((r: number) => update({ round: r }), [update]);
   const onFlame = useCallback(() => update((s) => ({ flame: s.flame ? undefined : true })), [update]);
   const dim = useMemo(
-    () => (flame ? (box: BracketBox) => !isBigMatch(box.teams[0], box.teams[1], ev, teamRank) : undefined),
+    (): DimTest | undefined => (flame ? ([a, b]) => !isBigMatch(a, b, ev, teamRank) : undefined),
     [flame, ev, teamRank],
   );
+
+  const knockout =
+    bracket &&
+    (mobile ? (
+      <MobileDraw
+        bracket={bracket}
+        round={round ?? current}
+        onRound={onRound}
+        onOpen={onOpen}
+        dim={dim}
+        reveal={!finals}
+      />
+    ) : (
+      <BracketView bracket={bracket} onOpen={onOpen} dim={dim} />
+    ));
 
   return (
     <section className={clsx(utils.container, page.tabSection, classes.section)}>
@@ -61,10 +89,23 @@ export const DrawTab: FC<TabProps> = ({ tournament, schedule, draw }) => {
         </EmptyState>
       ) : (
         <FlagTipGroup>
-          {mobile ? (
-            <MobileDraw bracket={bracket} round={round ?? current} onRound={onRound} onOpen={onOpen} dim={dim} />
+          {finals ? (
+            <>
+              <StageSection title={i18n._(GROUP_STAGE)}>
+                <GroupStage groups={stage} event={ev} replays={replays} onOpen={onOpen} dim={dim} />
+              </StageSection>
+              <StageSection
+                title={
+                  <Trans comment="World Tour Finals Draw tab: heading above the semi-finals and final bracket">
+                    Knockout stage
+                  </Trans>
+                }
+              >
+                {knockout}
+              </StageSection>
+            </>
           ) : (
-            <BracketView bracket={bracket} onOpen={onOpen} dim={dim} />
+            knockout
           )}
         </FlagTipGroup>
       )}

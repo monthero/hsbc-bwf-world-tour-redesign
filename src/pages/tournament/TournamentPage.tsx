@@ -102,7 +102,7 @@ const TournamentView: FC<{
   const anchorRef = useRef<HTMLDivElement>(null);
   const paneRef = useRef<HTMLDivElement>(null);
 
-  const { draw, entries, available } = useTabData(tournament, schedule);
+  const { draw, groups, entries, available } = useTabData(tournament, schedule);
   const hasLive = useMemo(() => !!schedule?.matches.some((m) => m.status === 'P'), [schedule]);
   const tab = resolveTab(search.tab, available, tournament.status);
   const match = useMemo(
@@ -143,7 +143,7 @@ const TournamentView: FC<{
           {schedule ? (
             <>
               <div ref={paneRef}>
-                <Tab tournament={tournament} schedule={schedule} draw={draw} entries={entries} />
+                <Tab tournament={tournament} schedule={schedule} draw={draw} groups={groups} entries={entries} />
               </div>
               <MatchDetailModal match={match} tournament={tournament} onClose={closeMatch} />
             </>

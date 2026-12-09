@@ -5,7 +5,7 @@ import { snapPages, useSnapPager } from '~/hooks/useSnapPager';
 import { headerOffset, tabbarHeight } from '~/utils/layout';
 import { scrollBehavior } from '~/utils/scroll';
 
-import type { Bracket, BracketBox } from './bracket';
+import type { Bracket, DimTest } from './bracket';
 import { BracketView } from './BracketView';
 
 const VIEW_MARGIN = 12;
@@ -55,16 +55,17 @@ export const MobileDraw: FC<{
   round: number;
   onRound: (round: number) => void;
   onOpen: (id: string) => void;
-  dim?: (box: BracketBox) => boolean;
-}> = ({ bracket, round, onRound, onOpen, dim }) => {
+  dim?: DimTest;
+  reveal?: boolean;
+}> = ({ bracket, round, onRound, onOpen, dim, reveal: autoReveal = true }) => {
   const { columns } = bracket;
   const index = Math.min(round, columns.length - 1);
   const onMove = useCallback(
     (el: HTMLDivElement, from: number | null, to: number) => {
       if (from !== null) follow(el, bracket, from, to);
-      else if (to > 0) reveal(el, bracket, to);
+      else if (autoReveal && to > 0) reveal(el, bracket, to);
     },
-    [bracket],
+    [bracket, autoReveal],
   );
   const { ref, shown, select } = useSnapPager<HTMLDivElement>(index, onRound, onMove);
   const options = useMemo(() => columns.map((c, i) => ({ value: String(i), label: c.short, tip: c.label })), [columns]);

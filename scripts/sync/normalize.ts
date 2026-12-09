@@ -1,4 +1,4 @@
-import { BWF_ROUNDS, BWF_STATUSES } from '../../src/api/bwf/codes.ts';
+import { BWF_ROUNDS, BWF_STATUSES, courtOf, groupOf } from '../../src/api/bwf/codes.ts';
 import { EventCode } from '../../src/api/schemas.ts';
 import { wallClock } from '../../src/utils/utc-offset.ts';
 import type { ApiMatch, ApiPlayer } from './bwf.ts';
@@ -75,10 +75,10 @@ export const normalizeMatch = (m: ApiMatch): NormMatch | null => {
     code: m.code,
     event,
     round: BWF_ROUNDS[m.roundName ?? ''] ?? m.roundName ?? '',
-    group: m.drawName?.match(/Group\s+(\w+)/i)?.[1] ?? null,
+    group: groupOf(m.drawName),
     time: wallClock(m.matchTime),
     timeUtc: m.matchTimeUtc ?? null,
-    court: Number(m.courtCode) || (m.courtIndex ?? 0) + 1,
+    court: courtOf(m.courtCode, m.courtIndex),
     status: m.winner ? 'F' : status,
     winner: m.winner ?? 0,
     note: m.scoreStatus ? (m.scoreStatusValue ?? null) : null,

@@ -512,6 +512,12 @@ msgstr "+{hidden}명 더"
 msgid "+{percent}% pre-stretch"
 msgstr "프리스트레치 +{percent}%"
 
+#. Group table column, very short: point difference (plus/minus)
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgctxt "group-table"
+msgid "+/−"
+msgstr "+/−"
+
 #. About page “titles so far” card: the first of several players tied for the most titles this season, and how many others share it
 #: src/pages/about/components/TitlesSoFar.tsx
 msgid "<0/> and {others, plural, one {# other} other {# others}}"
@@ -1220,7 +1226,7 @@ msgstr "완료"
 msgid "DPR Korea"
 msgstr "북한"
 
-#. Tournament page tab: the knockout bracket of each event
+#. Tournament page tab: the knockout bracket of each event, and the round-robin groups at the World Tour Finals
 #: src/pages/tournament/constants.ts
 msgid "Draw"
 msgstr "대진표"
@@ -1525,6 +1531,12 @@ msgstr "전체 입상자"
 msgid "Full standings"
 msgstr "전체 순위"
 
+#. Group table column on phones: abbreviation of “Games” (games won–lost). One to three characters, as used in sports standings tables
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgctxt "group-table"
+msgid "G"
+msgstr "게임"
+
 #. Live score column heading for a game, e.g. G1 = game 1. Keep it to about two characters
 #: src/utils/live.ts
 msgid "G{n}"
@@ -1557,6 +1569,17 @@ msgstr "게임 포인트"
 msgid "Game points saved: {count} of {total}"
 msgstr "막아낸 게임 포인트: {total}개 중 {count}개"
 
+#. Group table column, short: games won–lost
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgctxt "group-table"
+msgid "Games"
+msgstr "게임"
+
+#. Tooltip on the Games column of a group table
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Games won–lost"
+msgstr "게임 득실 (이긴 게임–진 게임)"
+
 #. Link at the bottom of a tournament’s popover in the calendar season strip
 #: src/pages/calendar/components/EventDetails.tsx
 msgid "Go to tournament"
@@ -1566,6 +1589,16 @@ msgstr "대회 페이지로"
 #: src/utils/matches.ts
 msgid "Group {group} · {round}"
 msgstr "{group}조 · {round}"
+
+#. Heading of a World Tour Finals group of four, e.g. Group A
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Group {id}"
+msgstr "{id}조"
+
+#. Empty World Tour Finals semi-final slot: the winner of this group goes here, e.g. "Group A winner"
+#: src/pages/tournament/components/draw/groups.ts
+msgid "Group {id} winner"
+msgstr "{id}조 1위"
 
 #. Round name at the World Tour Finals, which starts with groups of four: first round of group matches
 #: src/constants.ts
@@ -1581,6 +1614,11 @@ msgstr "조별리그 2라운드"
 #: src/constants.ts
 msgid "Group round 3"
 msgstr "조별리그 3라운드"
+
+#. Empty World Tour Finals semi-final slot: one of the two group runners-up goes here, decided by a draw after the group stage
+#: src/pages/tournament/components/draw/groups.ts
+msgid "Group runner-up"
+msgstr "조 2위"
 
 #. Day timeline label: the round-robin group stage of the World Tour Finals
 #. World Tour Finals: the first phase, where players play round-robin groups of four before the knockouts
@@ -1772,6 +1810,11 @@ msgstr "월 선택"
 #: src/utils/news.ts
 msgid "Just now"
 msgstr "방금 전"
+
+#. World Tour Finals Draw tab: heading above the semi-finals and final bracket
+#: src/pages/tournament/components/DrawTab.tsx
+msgid "Knockout stage"
+msgstr "4강 토너먼트"
 
 #. Team name used by BWF and in international sport for the Republic of Korea (South Korea)
 #: src/utils/countries.ts
@@ -2019,6 +2062,12 @@ msgstr "패 · {group}조"
 msgid "Lost vs {opponents} · {tournament}"
 msgstr "vs {opponents} 패 · {tournament}"
 
+#. Group table column on phones: abbreviation of “Matches” (matches won–lost). One to three characters, as used in sports standings tables
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgctxt "group-table"
+msgid "M"
+msgstr "승패"
+
 #. Team name used by BWF and in international sport for Macau (Macao), China. Use the official sports name in your language
 #: src/utils/countries.ts
 msgid "Macau China"
@@ -2080,6 +2129,17 @@ msgstr "경기 통계"
 #: src/pages/tournament/constants.ts
 msgid "Matches"
 msgstr "경기"
+
+#. Group table column, short: matches won–lost
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgctxt "group-table"
+msgid "Matches"
+msgstr "승패"
+
+#. Tooltip on the Matches column of a group table
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Matches won–lost"
+msgstr "경기 승패"
 
 #. Short tag for men's doubles in chips and tabs. Use the abbreviation local badminton sites use
 #: src/constants.ts
@@ -2508,6 +2568,11 @@ msgstr "아웃"
 msgid "Out · {round}"
 msgstr "{round} 탈락"
 
+#. World Tour Finals group table: this player or pair can no longer finish in the top 2 of the group
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Out · can no longer reach the semi-finals"
+msgstr "탈락 · 4강 진출 불가"
+
 #. Result tag on the loser of a tournament final: beaten in the final
 #: src/utils/matches.ts
 msgid "Out · F"
@@ -2575,6 +2640,12 @@ msgstr "상위 8위 밖이지만 진출권 있음: 위 순위의 한 국가가 �
 msgid "Overview"
 msgstr "개요"
 
+#. Group table column on phones: abbreviation of “Points” (points won–lost). One to three characters, as used in sports standings tables
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgctxt "group-table"
+msgid "P"
+msgstr "점수"
+
 #. Accessible label of a page number button in the ranking list
 #: src/pages/rankings/components/Pager.tsx
 msgid "Page {n}"
@@ -2589,6 +2660,12 @@ msgstr "페이지를 찾을 수 없음"
 #: src/pages/rankings/components/RankingList.tsx
 msgid "Pair"
 msgstr "조"
+
+#. Group table column heading for doubles pairs
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgctxt "group-table"
+msgid "Pair"
+msgstr "복식조"
 
 #. Team name used by BWF and in international sport for Palestine
 #: src/utils/countries.ts
@@ -2615,10 +2692,22 @@ msgstr "촬영"
 msgid "Photo credits"
 msgstr "사진 출처"
 
+#. Group table column: place in the group
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgctxt "group-table"
+msgid "Place"
+msgstr "순위"
+
 #. Rankings table column: the player
 #. Rankings table column: the player
 #: src/pages/credits/CreditsPage.tsx
 #: src/pages/rankings/components/RankingList.tsx
+msgid "Player"
+msgstr "선수"
+
+#. Group table column heading for singles players
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgctxt "group-table"
 msgid "Player"
 msgstr "선수"
 
@@ -2661,10 +2750,31 @@ msgstr "금메달을 건 경기입니다. 패자는 은메달을 받습니다."
 msgid "Playing hand"
 msgstr "주 사용 손"
 
+#. Group table: this player or pair is on court now
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Playing now"
+msgstr "경기 중"
+
 #. Tournament page tab: medalists and how the seeded players did
 #: src/pages/tournament/constants.ts
 msgid "Podium"
 msgstr "시상대"
+
+#. Group table tooltip on the points won–lost, e.g. "Point difference: +21"
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Point difference: {diff}"
+msgstr "점수 득실차: {diff}"
+
+#. Tooltip on the +/− column of a group table
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Point difference: points won minus points lost"
+msgstr "점수 득실차: 얻은 점수에서 잃은 점수를 뺀 값"
+
+#. Group table column, short: points won–lost
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgctxt "group-table"
+msgid "Points"
+msgstr "점수"
 
 #. Live score footer: total points won by each side in the match
 #: src/utils/live.ts
@@ -2694,6 +2804,11 @@ msgstr "포인트 내역"
 #: src/components/match/detail/utils.ts
 msgid "Points won"
 msgstr "획득 포인트"
+
+#. Tooltip on the Points column of a group table
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Points won–lost"
+msgstr "점수 득실 (얻은 점수–잃은 점수)"
 
 #. News page on phones: short jump chip to the “most popular stories” section
 #: src/pages/news/NewsPage.tsx
@@ -3636,6 +3751,11 @@ msgstr "이 웹사이트는 BWF 웹사이트의 <0>HSBC BWF World Tour</0> 섹�
 msgid "This week"
 msgstr "이번 주"
 
+#. World Tour Finals group table: this player or pair is sure to finish in the top 2 of the group
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Through to the semi-finals"
+msgstr "4강 진출 확정"
+
 #. Match list group heading for matches without a start time yet
 #: src/components/match/MatchTime.tsx
 #: src/pages/tournament/components/matches/utils.ts
@@ -4058,6 +4178,11 @@ msgstr "파트너: {surname}"
 msgid "Withdrawn"
 msgstr "출전 취소"
 
+#. World Tour Finals group table: this player or pair retired or gave a walkover, so all their group matches are left out of the table
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Withdrew · their group results don’t count"
+msgstr "기권 · 조별리그 결과 미반영"
+
 #. Tooltip on a seed with no matches in the How the seeds did card
 #: src/pages/tournament/components/PodiumTab.tsx
 msgid "Withdrew, or their matches are missing from this data"
@@ -4202,4 +4327,3 @@ msgstr "진행 중인 대회로 확대"
 #: src/pages/about/components/MapControls.tsx
 msgid "Zoom to the next tournament"
 msgstr "다음 대회로 확대"
-

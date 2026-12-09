@@ -17,6 +17,8 @@ export const isolate = (text: string) => `\u2068${text}\u2069`;
 export const formatRecord = (wins: number, losses: number) =>
   isolateLtr(`${formatNumber(wins)}–${formatNumber(losses)}`);
 
+export const formatDiff = (n: number) => isolateLtr(n > 0 ? `+${formatNumber(n)}` : formatNumber(n));
+
 export const formatRank = (n: number | null | undefined, empty = '—') => (n ? `#${n}` : empty);
 
 const CHANGE_ARROW = { up: '▲', down: '▼' } as const;

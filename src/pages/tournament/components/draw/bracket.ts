@@ -37,12 +37,26 @@ const DRAW_ROUNDS = [
 
 type DrawRound = (typeof DRAW_ROUNDS)[number];
 
-export const GAP = 52;
-const GG = 18;
 const FX = 8;
-const LINE = 16;
-const ROW_PAD = 10;
-const MATCH_GAP = 5;
+
+interface BracketScale {
+  line: number;
+  rowPad: number;
+  matchGap: number;
+  pairGap: number;
+  gap: number;
+}
+
+const REGULAR: BracketScale = { line: 16, rowPad: 10, matchGap: 5, pairGap: 18, gap: 52 };
+const GRAND: BracketScale = { line: 26, rowPad: 40, matchGap: 64, pairGap: 18, gap: 120 };
+const GRAND_COMPACT: BracketScale = { line: 22, rowPad: 24, matchGap: 24, pairGap: 18, gap: 64 };
+
+const scaleOf = (grand: boolean, compact: boolean) => {
+  if (!grand) return REGULAR;
+  return compact ? GRAND_COMPACT : GRAND;
+};
+
+export type DimTest = (teams: BracketBox['teams']) => boolean;
 
 export interface BracketBox {
   key: string;
@@ -50,6 +64,7 @@ export interface BracketBox {
   teams: [Team | null, Team | null];
   win: Side | -1;
   bye: boolean;
+  hints?: [string | null, string | null];
 }
 
 interface BracketPath {
@@ -71,6 +86,8 @@ interface BracketColumn {
 
 export interface Bracket {
   event: EventCode;
+  grand: boolean;
+  gap: number;
   columns: BracketColumn[];
   height: number;
   boxHeight: number;
@@ -143,7 +160,7 @@ const buildBoxes = (rounds: readonly DrawRound[], cols: (Match | null)[][]) => {
   return out;
 };
 
-const connectorPaths = (boxes: BracketBox[], ys: number[], next: number[], off: number) =>
+const connectorPaths = (boxes: BracketBox[], ys: number[], next: number[], off: number, gap: number) =>
   boxes
     .flatMap((b, j): BracketPath[] => {
       const yc = ys[j] ?? 0;
@@ -156,18 +173,18 @@ const connectorPaths = (boxes: BracketBox[], ys: number[], next: number[], off: 
           win: b.win === r,
         };
       });
-      const mx = GAP / 2;
+      const mx = gap / 2;
       const dy = y1 - yc;
       const rr = Math.min(8, Math.abs(dy) / 2);
       const sg = Math.sign(dy);
       const d = dy
-        ? `M${FX} ${yc} H${mx - rr} Q${mx} ${yc} ${mx} ${yc + sg * rr} V${y1} H${GAP}`
-        : `M${FX} ${yc} H${GAP}`;
+        ? `M${FX} ${yc} H${mx - rr} Q${mx} ${yc} ${mx} ${yc + sg * rr} V${y1} H${gap}`
+        : `M${FX} ${yc} H${gap}`;
       return [...stubs, { key: `${j}-o`, d, win: b.win >= 0 }];
     })
     .sort((a, b) => Number(a.win) - Number(b.win));
 
-const roundDay = (schedule: TournamentSchedule, ev: EventCode, id: string) => {
+export const roundDay = (schedule: TournamentSchedule, ev: EventCode, id: string) => {
   const m =
     schedule.matches.find((x) => x.round === id && x.event === ev) ?? schedule.matches.find((x) => x.round === id);
   const iso =
@@ -191,8 +208,10 @@ export const isBracketMatch = (m: Pick<Match, 'round'>) => DRAW_ROUNDS.some((r) 
 export const hasDraw = (schedule: TournamentSchedule, draw: readonly DrawSlot[] | null, ev: EventCode) =>
   draw ? draw.some((s) => s.match.event === ev) : schedule.matches.some((m) => m.event === ev && isBracketMatch(m));
 
-const drawRounds = (matches: Match[]) => {
-  const first = DRAW_ROUNDS.findIndex((r) => matches.some((m) => m.round === r.id));
+export type DrawRoundId = DrawRound['id'];
+
+const drawRounds = (matches: Match[], from: DrawRoundId | undefined) => {
+  const first = DRAW_ROUNDS.findIndex((r) => (from ? r.id === from : matches.some((m) => m.round === r.id)));
   return DRAW_ROUNDS.slice(Math.max(0, first));
 };
 
@@ -201,16 +220,18 @@ export const buildBracket = (
   draw: readonly DrawSlot[] | null,
   ev: EventCode,
   live: boolean,
+  { from, grand = false, compact = false }: { from?: DrawRoundId; grand?: boolean; compact?: boolean } = {},
 ): Bracket => {
+  const scale = scaleOf(grand, compact);
   const slots = draw?.filter((s) => s.match.event === ev);
   const matches = slots ? slots.map((s) => s.match) : schedule.matches.filter((m) => m.event === ev);
-  const rounds = drawRounds(matches);
+  const rounds = drawRounds(matches, from);
   const n = rounds[0]?.size ?? 1;
-  const row = (isDoubles(ev) ? 2 : 1) * LINE + ROW_PAD;
+  const row = (isDoubles(ev) ? 2 : 1) * scale.line + scale.rowPad;
   const bh = 2 * row + 3;
-  const pitch = bh + MATCH_GAP;
+  const pitch = bh + scale.matchGap;
   const off = (row + 1) / 2;
-  const ys: number[][] = [Array.from({ length: n }, (_, j) => j * pitch + Math.floor(j / 2) * GG + bh / 2)];
+  const ys: number[][] = [Array.from({ length: n }, (_, j) => j * pitch + Math.floor(j / 2) * scale.pairGap + bh / 2)];
   for (let i = 1; i < rounds.length; i++) {
     const p = ys[i - 1] ?? [];
     ys.push(Array.from({ length: p.length / 2 }, (_, j) => ((p[2 * j] ?? 0) + (p[2 * j + 1] ?? 0)) / 2));
@@ -230,8 +251,15 @@ export const buildBracket = (
       active: active === r.id,
       boxes: bs,
       ys: cy,
-      paths: next ? connectorPaths(bs, cy, next, off) : [],
+      paths: next ? connectorPaths(bs, cy, next, off, scale.gap) : [],
     };
   });
-  return { event: ev, columns, height: (n - 1) * pitch + Math.max(0, n / 2 - 1) * GG + bh, boxHeight: bh };
+  return {
+    event: ev,
+    grand,
+    gap: scale.gap,
+    columns,
+    height: (n - 1) * pitch + Math.max(0, n / 2 - 1) * scale.pairGap + bh,
+    boxHeight: bh,
+  };
 };

@@ -5,7 +5,7 @@ export { MatchDetailModal } from './MatchDetailModal';
 export { ALL_TIME, CompareLine, FORM, HEAD_TO_HEAD, THIS_SEASON, useMatchInsights } from './detail';
 export { FollowRow } from './FollowRow';
 export { GameChips } from './GameChips';
-export { LIVE_NOW } from './labels';
+export { LIVE_NOW, TBD } from './labels';
 export { MedalMark, SideMedal } from './MedalMark';
 export { decidesMedals, medalStake, sideMedal, type MedalStake } from './medals';
 export { MatchTime, ScheduledStart, TimedStatus } from './MatchTime';

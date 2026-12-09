@@ -2,12 +2,22 @@ import { dominantOffset, utcOffsetOf, wallClock } from '~/utils/utc-offset';
 
 import { EventCode } from '../schemas';
 import { bwfGet } from './http';
-import { toDrawMatches, toEntryDto, toLiveServers, toMatchDto, toMatchStats, type NameOf } from './normalize';
+import {
+  toDrawMatches,
+  toEntryDto,
+  toGroupMatches,
+  toLiveServers,
+  toMatchDto,
+  toMatchStats,
+  type DrawDto,
+  type NameOf,
+} from './normalize';
 import {
   BwfDayMatches,
   BwfDrawData,
   BwfDraws,
   BwfEntries,
+  BwfGroupData,
   BwfLiveMatches,
   BwfLiveSingle,
   BwfMatchStat,
@@ -15,6 +25,7 @@ import {
 } from './schemas';
 
 const MAIN_DRAW = 0;
+const GROUP_DRAW = 1;
 
 export const fetchDayMatches = async (code: string, day: string, names: NameOf, signal?: AbortSignal) => {
   const raw = await bwfGet(
@@ -53,20 +64,26 @@ export const fetchReceiver = async (tmtId: number, matchCode: string, signal?: A
 export const fetchLiveServers = async (tmtId: number, signal?: AbortSignal) =>
   toLiveServers(await bwfGet('match-center/vue-live-matches', { tmtId }, BwfLiveMatches, signal));
 
-export const fetchDraw = async (tmtId: number, names: NameOf, signal?: AbortSignal) => {
+export const fetchDraw = async (tmtId: number, names: NameOf, signal?: AbortSignal): Promise<DrawDto> => {
   const { results } = await bwfGet('vue-tournament-draws', { tmtTab: 'draw', tmtId }, BwfDraws, signal);
-  const main = (results ?? []).filter((d) => d.type === MAIN_DRAW);
-  const data = await Promise.all(
-    main.map((d) =>
-      bwfGet(
-        'vue-tournament-draw-data',
-        { tmtTab: 'draw', tmtId, drawId: d.value, isPara: 'false' },
-        BwfDrawData,
-        signal,
-      ),
+  const draws = results ?? [];
+  const params = (drawId: string) => ({ tmtTab: 'draw', tmtId, drawId, isPara: 'false' });
+  const [main, groups] = await Promise.all([
+    Promise.all(
+      draws
+        .filter((d) => d.type === MAIN_DRAW)
+        .map((d) => bwfGet('vue-tournament-draw-data', params(d.value), BwfDrawData, signal)),
     ),
-  );
-  return data.flatMap((d) => toDrawMatches(d, names));
+    Promise.all(
+      draws
+        .filter((d) => d.type === GROUP_DRAW)
+        .map((d) => bwfGet('vue-tournament-draw-data-round-robin', params(d.value), BwfGroupData, signal)),
+    ),
+  ]);
+  return {
+    slots: main.flatMap((d) => toDrawMatches(d, names)),
+    groups: groups.flatMap((d) => toGroupMatches(d, names)),
+  };
 };
 
 const fetchEventEntries = async (

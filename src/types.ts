@@ -117,6 +117,11 @@ export interface DrawSlot {
   slot: number;
 }
 
+export interface TournamentDraw {
+  slots: DrawSlot[];
+  groups: Match[];
+}
+
 export interface EntryListing {
   event: EventCode;
   stage: EntryStage;

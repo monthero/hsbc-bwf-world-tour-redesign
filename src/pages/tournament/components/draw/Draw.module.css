@@ -24,8 +24,117 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(210px, 300px));
-  gap: 52px;
+  gap: var(--gap, 52px);
   padding-inline-end: 12px;
+}
+
+.grand {
+  &:not(.snap) .grid {
+    grid-template-columns: repeat(var(--cols), minmax(300px, 460px));
+    justify-content: center;
+    padding-block-start: 8px;
+    padding-inline-end: 0;
+  }
+
+  .head {
+    margin-block-end: 22px;
+  }
+
+  .headDay {
+    font-size: 13px;
+  }
+
+  .headLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--bwf-text);
+  }
+
+  .box {
+    border-radius: 16px;
+    border-color: var(--bwf-border-strong);
+  }
+
+  .column:last-child .box:not([data-live]) {
+    border-color: var(--bwf-gold-edge);
+  }
+
+  .side {
+    gap: 14px;
+    padding: 6px 18px 6px 12px;
+    font-size: 17px;
+
+    &:first-of-type {
+      border-start-start-radius: 15px;
+      border-start-end-radius: 15px;
+    }
+
+    &:last-of-type {
+      border-end-start-radius: 15px;
+      border-end-end-radius: 15px;
+    }
+
+    &:is([data-state='tbd'], [data-state='hint'], [data-state='lost']) {
+      color: var(--bwf-text-3);
+      font-weight: 500;
+    }
+  }
+
+  .sidePlayers {
+    line-height: 26px;
+  }
+
+  .sideScore {
+    font-size: 16px;
+  }
+
+  .medal {
+    inset-inline-end: -10px;
+  }
+}
+
+.grand.snap {
+  --col-w: min(calc(100cqi - var(--bwf-gutter) - 40px), 420px);
+
+  .head {
+    margin-block-end: 14px;
+  }
+
+  .headLabel {
+    font-size: 17px;
+  }
+
+  .side {
+    gap: 8px;
+    padding: 4px 10px 4px 6px;
+    font-size: 15px;
+  }
+
+  .sidePlayers {
+    line-height: 22px;
+  }
+
+  .sideScore {
+    font-size: 14px;
+  }
+}
+
+.trophy {
+  flex: none;
+  color: var(--bwf-gold);
+}
+
+.avatars {
+  --avatar-ring: var(--box-bg);
+}
+
+.avatarSlot {
+  flex: none;
+  border-radius: 50%;
+  border: 1px dashed var(--bwf-border-strong);
 }
 
 .snap {
@@ -81,13 +190,13 @@
 
 .headDay {
   min-height: 1lh;
-  font-size: 11px;
+  font-size: var(--head-day-font, 11px);
   font-weight: 500;
   color: var(--bwf-faint);
 }
 
 .headLabel {
-  font-size: 13px;
+  font-size: var(--head-label-font, 13px);
   font-weight: 600;
   color: var(--bwf-text-3);
 }
@@ -204,6 +313,11 @@
   &[data-state='tbd'] {
     color: var(--bwf-ghost);
     font-weight: 400;
+  }
+
+  &[data-state='hint'] {
+    color: var(--bwf-faint);
+    font-weight: 500;
   }
 
   &:first-of-type {

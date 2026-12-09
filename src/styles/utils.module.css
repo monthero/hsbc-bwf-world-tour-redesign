@@ -176,4 +176,14 @@
     height: 100%;
     object-fit: cover;
   }
+
+  .chevron {
+    flex: none;
+    color: var(--bwf-faint);
+    transition: rotate 0.2s var(--bwf-ease);
+
+    &[data-open] {
+      rotate: 180deg;
+    }
+  }
 }

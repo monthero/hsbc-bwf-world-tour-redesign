@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { EventCode } from '~/api/schemas';
-import type { DrawSlot, EntryListing, Tournament, TournamentSchedule } from '~/types';
+import type { DrawSlot, EntryListing, Match, Tournament, TournamentSchedule } from '~/types';
 
 export const TournamentTab = z.enum(['overview', 'matches', 'draw', 'players', 'podium', 'videos', 'news']);
 export type TournamentTab = z.infer<typeof TournamentTab>;
@@ -40,5 +40,6 @@ export interface TabProps {
   tournament: Tournament;
   schedule: TournamentSchedule;
   draw: DrawSlot[] | null;
+  groups: Match[];
   entries: EntryListing[] | undefined;
 }

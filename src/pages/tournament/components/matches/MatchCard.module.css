@@ -10,6 +10,11 @@
   padding: 12px var(--pad-x) var(--pad-bottom);
   border-radius: 14px;
   background-image: linear-gradient(alpha(var(--event), 0.04), alpha(var(--event), 0.04));
+  transition: opacity 0.2s;
+
+  &[data-dim] {
+    opacity: 0.35;
+  }
 }
 
 .replay {

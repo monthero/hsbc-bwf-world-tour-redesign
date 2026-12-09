@@ -4,8 +4,16 @@ import { gameDone, scoringOn, type Scoring } from '~/utils/live';
 import { wallClock } from '~/utils/utc-offset';
 
 import { EventCode, type EntryStage, type MatchDto } from '../schemas';
-import { BWF_ROUNDS, BWF_STATUSES } from './codes';
-import type { BwfDrawData, BwfEntry, BwfHeadToHead, BwfLiveMatches, BwfMatch, BwfMatchStat } from './schemas';
+import { BWF_ROUNDS, BWF_STATUSES, courtOf, groupOf } from './codes';
+import type {
+  BwfDrawData,
+  BwfEntry,
+  BwfGroupData,
+  BwfHeadToHead,
+  BwfLiveMatches,
+  BwfMatch,
+  BwfMatchStat,
+} from './schemas';
 
 const REVIEW = 'H';
 const OFF_COURT = 'O';
@@ -43,10 +51,11 @@ export const toMatchDto = (m: BwfMatch, names: NameOf): MatchDto | null => {
   const score = m.score ?? [];
   const status = BWF_STATUSES[m.matchStatus] ?? 'N';
   return {
-    court: Number(m.courtCode) || (m.courtIndex ?? 0) + 1,
+    court: courtOf(m.courtCode, m.courtIndex),
     time: wallClock(m.matchTime),
     event: event.data,
     round: BWF_ROUNDS[m.roundName] ?? m.roundName,
+    group: groupOf(m.drawName) ?? undefined,
     status,
     winner: m.winner || (m.matchStatus === OFF_COURT ? winnerOf(score, scoringOn(m.matchTime?.slice(0, 10) ?? '')) : 0),
     teams: [toTeam(m.team1, m.team1seed, names), toTeam(m.team2, m.team2seed, names)],
@@ -72,6 +81,14 @@ export const toDrawMatches = ({ results }: BwfDrawData, names: NameOf): DrawMatc
     const slot = Number(key.split('-')[1]);
     return dto && !Number.isNaN(slot) ? [{ match: dto, slot }] : [];
   });
+
+export const toGroupMatches = ({ results }: BwfGroupData, names: NameOf): MatchDto[] =>
+  (results ?? []).flatMap((m) => toMatchDto(m, names) ?? []);
+
+export interface DrawDto {
+  slots: DrawMatchDto[];
+  groups: MatchDto[];
+}
 
 export interface EntryDto {
   event: EventCode;

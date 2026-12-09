@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg, t } from '@lingui/core/macro';
 
-import type { DrawMatchDto, EntryDto } from '~/api/bwf/normalize';
+import type { DrawDto, EntryDto } from '~/api/bwf/normalize';
 import { TBD } from '~/components/match/labels';
 import {
   DOUBLES_EVENTS,
@@ -14,7 +14,6 @@ import {
 } from '~/constants';
 import { lazyRecord, translate } from '~/i18n/lazy';
 import type {
-  DrawSlot,
   EntryListing,
   EventCode,
   Game,
@@ -26,6 +25,7 @@ import type {
   Team,
   Tournament,
   TournamentDay,
+  TournamentDraw,
   TournamentMatches,
   TournamentSchedule,
 } from '~/types';
@@ -109,8 +109,10 @@ export const toMatch = (m: MatchDto, day: string, dayIndex: number, i: number, v
   };
 };
 
-export const toDrawSlots = (list: readonly DrawMatchDto[]): DrawSlot[] =>
-  list.map(({ match, slot }, i) => ({ match: toMatch(match, '', -1, i), slot }));
+export const toDraw = ({ slots, groups }: DrawDto): TournamentDraw => ({
+  slots: slots.map(({ match, slot }, i) => ({ match: toMatch(match, '', -1, i), slot })),
+  groups: groups.map((m, i) => toMatch(m, '', -1, i)),
+});
 
 export const toEntryListings = (list: readonly EntryDto[]): EntryListing[] =>
   list.map((e) => ({ ...e, team: toTeam(e.team) }));

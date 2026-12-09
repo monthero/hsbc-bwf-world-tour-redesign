@@ -33,6 +33,7 @@ export const BwfMatch = z.object({
   matchTimeUtc: z.string().nullish(),
   eventName: z.string(),
   roundName: z.string(),
+  drawName: z.string().nullish(),
   courtCode: z.string().nullish(),
   courtIndex: z.number().nullish(),
   duration: z.number().nullish(),
@@ -60,6 +61,9 @@ export const BwfDrawData = z.object({
   results: z.record(z.string(), z.object({ match: BwfMatch })).nullish(),
 });
 export type BwfDrawData = z.infer<typeof BwfDrawData>;
+
+export const BwfGroupData = z.object({ results: z.array(BwfMatch).nullish() });
+export type BwfGroupData = z.infer<typeof BwfGroupData>;
 
 const BwfEntrant = z.object({ id: Idish.transform(String), name_display: z.string() });
 

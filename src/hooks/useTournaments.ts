@@ -15,7 +15,7 @@ import {
 import type { Calendar, SeasonMatch, Tournament, TournamentMatches } from '~/types';
 import { dayjs, todayIso } from '~/utils/dates';
 import type { ClockPrefs } from '~/utils/match-time';
-import { buildSchedule, toDrawSlots, toEntryListings } from '~/utils/matches';
+import { buildSchedule, toDraw, toEntryListings } from '~/utils/matches';
 import {
   inStatusWindow,
   isHeld,
@@ -126,7 +126,7 @@ export const useSchedule = (t: Tournament | undefined) =>
     select: useCallback((d: TournamentMatches) => (t ? buildSchedule(t, d, todayIso()) : undefined), [t]),
   });
 
-export const useDraw = (t: Tournament) => useQuery({ ...tournamentDrawQuery(t), select: toDrawSlots });
+export const useDraw = (t: Tournament) => useQuery({ ...tournamentDrawQuery(t), select: toDraw });
 
 export const useEntries = (t: Tournament) => useQuery({ ...tournamentEntriesQuery(t), select: toEntryListings });
 

@@ -1,0 +1,295 @@
+.stage + .stage {
+  margin-block-start: 12px;
+}
+
+.stageToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-block: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover svg {
+    color: var(--bwf-text);
+  }
+}
+
+.stageBody {
+  padding-block-start: 12px;
+}
+
+.stage:not(:last-child) .stageBody {
+  padding-block-end: 28px;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.matches {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  margin-block-start: 12px;
+}
+
+.matchesTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bwf-text-3);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bwf-text);
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    padding: 0 6px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--bwf-faint);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 7px 6px;
+    border-top: 1px solid var(--bwf-line);
+  }
+}
+
+.rank {
+  width: 34px;
+  padding-inline-start: 0;
+}
+
+.team {
+  text-align: start;
+}
+
+.stat {
+  width: 64px;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.points {
+  width: 76px;
+}
+
+.diff {
+  width: 52px;
+}
+
+.short {
+  display: none;
+}
+
+.rankMark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 4px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bwf-text-3);
+}
+
+.row[data-status='through'] .rankMark {
+  background: var(--bwf-win-bg);
+  color: var(--bwf-win);
+}
+
+.row:is([data-below], [data-status='out'], [data-status='withdrawn']) {
+  .rank,
+  .team,
+  .stat {
+    opacity: 0.55;
+  }
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 2px;
+}
+
+.round {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.round .roundHead {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.fixtures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+}
+
+@mixin larger-than $mantine-breakpoint-sm {
+  .groups {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr));
+  }
+
+  .card {
+    gap: 18px;
+    padding: 18px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .table {
+    font-size: 15px;
+
+    th {
+      padding-block-end: 8px;
+      font-size: 12px;
+    }
+
+    td {
+      padding: 9px 8px;
+    }
+  }
+
+  .rank {
+    width: 40px;
+  }
+
+  .stat {
+    width: 76px;
+  }
+
+  .points {
+    width: 92px;
+  }
+
+  .diff {
+    width: 60px;
+  }
+
+  .rankMark {
+    min-width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+
+  .round {
+    --head-label-font: 14px;
+    --head-day-font: 12px;
+    gap: 10px;
+  }
+}
+
+@mixin smaller-than $mantine-breakpoint-sm {
+  .groups {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(100% - 24px);
+    gap: 16px 10px;
+    margin-inline: calc(-1 * var(--bwf-gutter));
+    padding-inline: var(--bwf-gutter);
+    scroll-padding-inline: var(--bwf-gutter);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline mandatory;
+  }
+
+  .card {
+    grid-row: 1;
+    grid-column: var(--col);
+    padding: 12px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .matches {
+    grid-row: 2;
+    grid-column: var(--col);
+    margin-block-start: 0;
+  }
+
+  .rank {
+    width: 24px;
+  }
+
+  .stat {
+    width: 40px;
+  }
+
+  .points {
+    width: 54px;
+  }
+
+  .table th {
+    padding-inline: 2px;
+  }
+
+  .full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .team [data-mark] {
+    display: none;
+  }
+
+  .diff {
+    display: none;
+  }
+
+  .table td {
+    padding-inline: 4px;
+  }
+
+  .table td.stat {
+    font-size: 12px;
+  }
+}

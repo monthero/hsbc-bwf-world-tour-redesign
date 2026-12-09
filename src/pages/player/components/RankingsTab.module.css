@@ -321,16 +321,6 @@
   color: var(--bwf-text-3);
 }
 
-.chevron {
-  flex: none;
-  color: var(--bwf-faint);
-  transition: rotate 0.2s var(--bwf-ease);
-
-  &[data-open] {
-    rotate: 180deg;
-  }
-}
-
 .pastBody {
   display: flex;
   flex-direction: column;

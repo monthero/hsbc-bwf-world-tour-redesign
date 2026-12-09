@@ -347,7 +347,7 @@ const PastItem = memo<{ view: DisciplineView; initial: boolean }>(({ view: d, in
           </span>
         </span>
         <BestRank rank={d.high?.rank} />
-        <IconExpand size={16} className={classes.chevron} data-open={open || undefined} />
+        <IconExpand size={16} className={utils.chevron} data-open={open || undefined} />
       </button>
       <Collapse expanded={open}>
         <div className={classes.pastBody}>

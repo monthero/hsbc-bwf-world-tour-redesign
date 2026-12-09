@@ -4,14 +4,16 @@ import { useCallback, useMemo } from 'react';
 import { useTournamentNews } from '~/api/news';
 import { SEASON_YEAR } from '~/constants';
 import { useDraw, useEntries, useTournaments } from '~/hooks/useTournaments';
-import type { Tournament, TournamentSchedule } from '~/types';
+import type { Match, Tournament, TournamentSchedule } from '~/types';
 import { STAY } from '~/utils/navigation';
 import { finalsOf, roadTo } from '~/utils/tournaments';
 
 import type { TournamentSearch } from './types';
-import { mergeDraw, tabAvailability } from './utils';
+import { mergeDraw, mergeGroups, tabAvailability } from './utils';
 
 const route = getRouteApi('/world-tour/$year/$slug');
+
+const NO_MATCHES: Match[] = [];
 
 type SearchPatch = Partial<TournamentSearch> | ((s: TournamentSearch) => Partial<TournamentSearch>);
 
@@ -55,13 +57,17 @@ export const useCalendarBack = (year: number) => {
 };
 
 export const useTabData = (t: Tournament, schedule: TournamentSchedule | undefined) => {
-  const { data: slots } = useDraw(t);
+  const { data: drawn } = useDraw(t);
   const { data: entries } = useEntries(t);
   const { data: news } = useTournamentNews(t);
-  const draw = useMemo(() => (slots && schedule ? mergeDraw(slots, schedule.matches) : null), [slots, schedule]);
-  const available = useMemo(
-    () => (schedule ? tabAvailability(schedule, draw, entries, news) : null),
-    [schedule, draw, entries, news],
+  const draw = useMemo(() => (drawn && schedule ? mergeDraw(drawn.slots, schedule.matches) : null), [drawn, schedule]);
+  const groups = useMemo(
+    () => (schedule ? mergeGroups(drawn?.groups ?? NO_MATCHES, schedule.matches) : NO_MATCHES),
+    [drawn, schedule],
   );
-  return { draw, entries, available };
+  const available = useMemo(
+    () => (schedule ? tabAvailability(schedule, draw, groups, entries, news) : null),
+    [schedule, draw, groups, entries, news],
+  );
+  return { draw, groups, entries, available };
 };

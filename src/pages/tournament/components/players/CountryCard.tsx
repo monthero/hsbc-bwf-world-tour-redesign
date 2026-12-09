@@ -51,7 +51,7 @@ export const CountryCard = memo<{
           )}
           <span className={classes.cardName}>{name}</span>
           <span className={classes.cardCount}>{entries.length}</span>
-          {accordion && <IconExpand size={16} className={classes.chevron} data-open={open || undefined} />}
+          {accordion && <IconExpand size={16} className={utils.chevron} data-open={open || undefined} />}
         </button>
         {cc !== null && <FollowButton kind="country" id={cc} name={name} />}
       </div>

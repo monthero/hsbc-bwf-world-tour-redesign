@@ -39,6 +39,8 @@ const Flag = z.enum(['0', '1', 'true', 'false']);
 const TournamentCode = z.string().regex(/^[\dA-F]{8}(-[\dA-F]{4}){3}-[\dA-F]{12}$/i);
 const IsoDay = z.iso.date();
 
+const DrawQuery = z.strictObject({ tmtTab: z.literal('draw'), tmtId: Id, drawId: Id, isPara: Flag });
+
 const dayCache = (day: string) => {
   const today = todayIso();
   if (day < addDays(today, -SETTLE_DAYS)) return SETTLED_CACHE;
@@ -78,10 +80,8 @@ const ROUTES: Record<string, Route> = {
   '/match-center/vue-live-matches': route(z.strictObject({ tmtId: Id }), () => LIVE_CACHE),
   '/match-center/vue-live-single': route(z.strictObject({ tmtId: Id, matchId: Id }), () => LIVE_CACHE),
   '/vue-tournament-draws': route(z.strictObject({ tmtTab: z.literal('draw'), tmtId: Id }), () => SCHEDULE_CACHE),
-  '/vue-tournament-draw-data': route(
-    z.strictObject({ tmtTab: z.literal('draw'), tmtId: Id, drawId: Id, isPara: Flag }),
-    () => SCHEDULE_CACHE,
-  ),
+  '/vue-tournament-draw-data': route(DrawQuery, () => SCHEDULE_CACHE),
+  '/vue-tournament-draw-data-round-robin': route(DrawQuery, () => SCHEDULE_CACHE),
   '/h2h/statistics': route(
     z.strictObject({ t1p1: Id, t1p2: Id.optional(), t2p1: Id, t2p2: Id.optional() }),
     () => SETTLED_CACHE,

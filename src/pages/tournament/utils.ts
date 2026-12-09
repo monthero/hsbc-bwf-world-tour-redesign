@@ -69,11 +69,12 @@ export const resolveTab = (
 export const tabAvailability = (
   schedule: TournamentSchedule,
   draw: readonly DrawSlot[] | null,
+  groups: readonly Match[],
   entries: readonly EntryListing[] | undefined,
   news: readonly NewsItem[] | undefined,
 ): TabAvailability => {
   const matches = schedule.matches.length > 0;
-  const bracket = !!draw || schedule.matches.some(isBracketMatch);
+  const bracket = !!draw || groups.length > 0 || schedule.matches.some(isBracketMatch);
   return {
     overview: true,
     matches,
@@ -89,6 +90,12 @@ export const mergeDraw = (draw: readonly DrawSlot[], matches: readonly Match[]):
   if (!draw.some((s) => s.match.teams.some((team) => team.players.length > 0))) return null;
   const byId = new Map(matches.map((m) => [m.id, m]));
   return draw.map(({ match, slot }) => ({ match: byId.get(match.id) ?? match, slot }));
+};
+
+export const mergeGroups = (drawn: readonly Match[], matches: readonly Match[]): Match[] => {
+  const byId = new Map(drawn.map((m) => [m.id, m]));
+  for (const m of matches) if (m.group) byId.set(m.id, m);
+  return Array.from(byId.values());
 };
 
 type DayState = 'done' | 'now' | 'up';

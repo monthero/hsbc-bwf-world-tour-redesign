@@ -8,7 +8,11 @@ import type { MatchSort, TournamentTab } from './types';
 export const TAB_LABELS: Record<TournamentTab, MessageDescriptor> = {
   overview: msg({ message: 'Overview', comment: 'Tournament page tab: dates, venue, schedule and past winners' }),
   matches: msg({ message: 'Matches', comment: 'Tournament page tab: order of play, live scores and results' }),
-  draw: msg({ message: 'Draw', comment: 'Tournament page tab: the knockout bracket of each event' }),
+  draw: msg({
+    message: 'Draw',
+    comment:
+      'Tournament page tab: the knockout bracket of each event, and the round-robin groups at the World Tour Finals',
+  }),
   players: msg({ message: 'Players', comment: 'Tournament page tab: the entry list, by country or by discipline' }),
   podium: msg({ message: 'Podium', comment: 'Tournament page tab: medalists and how the seeded players did' }),
   videos: msg({ message: 'Videos', comment: 'Tournament page tab: highlights, full matches and live streams' }),

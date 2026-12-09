@@ -1,10 +1,10 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { clsx } from 'clsx';
 import { memo, type FC } from 'react';
 
 import type { MediaItem } from '~/api/schemas';
 import { FollowMark } from '~/components/follow';
-import { EventTag, MatchTime, MedalMark, SideMedal, SideNote, SideScores, TeamPlayers } from '~/components/match';
+import { EventTag, MatchTime, MedalMark, SideMedal, SideNote, SideScores, TBD, TeamPlayers } from '~/components/match';
 import { WatchButton } from '~/components/media';
 import { RankSeed } from '~/components/player';
 import { CardHit, Duration } from '~/components/ui';
@@ -63,8 +63,11 @@ export const MatchCard = memo<{
   match: Match;
   next?: NextKind;
   replay?: MediaItem;
+  eventTag?: boolean;
+  dimmed?: boolean;
   onOpen: (id: string) => void;
-}>(({ match: m, next, replay, onOpen }) => {
+}>(({ match: m, next, replay, eventTag = true, dimmed = false, onOpen }) => {
+  const { i18n } = useLingui();
   const doubles = isDoubles(m.event);
   const done = m.status === 'F';
   const { court } = m;
@@ -74,22 +77,25 @@ export const MatchCard = memo<{
       data-event={m.event}
       data-interactive
       data-doubles={doubles || undefined}
+      data-dim={dimmed || undefined}
     >
       <CardHit label={detailsLabel(matchTitle(m))} onClick={() => onOpen(m.id)} />
       <div className={classes.head}>
         <span className={classes.when}>
           <span className={classes.time} data-up={m.status === 'N' || undefined}>
-            <MatchTime match={m} />
+            <MatchTime match={m} fallback={i18n._(TBD)} />
           </span>
-          <span className={classes.court}>
-            <Trans comment="The court a match is played on, e.g. “Court 2”">Court {court}</Trans>
-          </span>
+          {court > 0 && (
+            <span className={classes.court}>
+              <Trans comment="The court a match is played on, e.g. “Court 2”">Court {court}</Trans>
+            </span>
+          )}
         </span>
         <span className={classes.tags}>
           {next && <NextLabel match={m} kind={next} />}
           {done && <Duration min={m.durationMin} size={12} className={classes.meta} />}
           {!done && <MedalMark round={m.round} className={utils.raise} />}
-          <EventTag event={m.event} />
+          {eventTag && <EventTag event={m.event} />}
         </span>
       </div>
       <div className={classes.teams}>
