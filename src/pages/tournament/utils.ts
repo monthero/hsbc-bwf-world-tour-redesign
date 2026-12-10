@@ -203,9 +203,12 @@ const expectedRounds = (level: Tournament['level'], slots: readonly DaySlot[]) =
   return guesses;
 };
 
+export const expectedDayRounds = (tn: Tournament, schedule: TournamentSchedule) =>
+  tn.status === 'up' || tn.status === 'live' ? expectedRounds(tn.level, daySlots(schedule.days)) : NO_GUESSES;
+
 export const buildTimeline = (tn: Tournament, schedule: TournamentSchedule): TimelineDay[] => {
   const slots = daySlots(schedule.days);
-  const guesses = tn.status === 'up' || tn.status === 'live' ? expectedRounds(tn.level, slots) : NO_GUESSES;
+  const guesses = expectedDayRounds(tn, schedule);
   return slots.map(({ key, day, rest, live }) => {
     const guess = guesses.get(key);
     return {

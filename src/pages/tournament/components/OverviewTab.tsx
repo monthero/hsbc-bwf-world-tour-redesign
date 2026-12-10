@@ -23,10 +23,10 @@ import type { Tournament, TournamentDay } from '~/types';
 import { teamPlayers } from '~/utils/matches';
 import { mapsUrl } from '~/utils/tournaments';
 
-import { FOLLOW_EMPTY, FOLLOW_HINT, PRIZE_MONEY } from '../constants';
+import { EXPECTED_ROUND_TIP, FOLLOW_EMPTY, FOLLOW_HINT, PRIZE_MONEY } from '../constants';
 import { useOpenMatch, useUpdateSearch } from '../hooks';
 import type { TabProps } from '../types';
-import { buildPastWinners, type PastYear } from '../utils';
+import { buildPastWinners, expectedDayRounds, type PastYear } from '../utils';
 import { Champions, ChampionStrip } from './Champions';
 import { IconLabel } from './IconLabel';
 
@@ -75,10 +75,12 @@ const MapsLink: FC<{ tournament: Tournament }> = ({ tournament }) => {
 
 const DayRow = memo<{
   day: TournamentDay;
+  expected: string | undefined;
   past: boolean;
   disabled: boolean;
   onOpen: (index: number) => void;
-}>(({ day, past, disabled, onOpen }) => {
+}>(({ day, expected, past, disabled, onOpen }) => {
+  const { i18n } = useLingui();
   const { dayNum, weekdayLong, monthLong, weekday, month } = day;
   return (
     <button
@@ -87,6 +89,7 @@ const DayRow = memo<{
       data-today={day.isToday || undefined}
       data-past={past || undefined}
       data-rest={day.isRest || undefined}
+      data-expected={expected ? true : undefined}
       disabled={disabled || day.isRest}
       onClick={() => onOpen(day.index)}
     >
@@ -103,7 +106,13 @@ const DayRow = memo<{
         </span>
       </span>
       <span className={classes.dayRound}>
-        <span className={utils.ellipsis}>{day.roundsLabel}</span>
+        {expected ? (
+          <Tip label={i18n._(EXPECTED_ROUND_TIP)}>
+            <span className={utils.ellipsis}>{expected}</span>
+          </Tip>
+        ) : (
+          <span className={utils.ellipsis}>{day.roundsLabel}</span>
+        )}
         {day.isToday && (
           <span className={classes.today}>
             <Trans comment="Badge on today’s row in the tournament schedule">Today</Trans>
@@ -129,6 +138,7 @@ const PastYearBlock = memo<{ year: PastYear }>(({ year }) => {
 
 export const OverviewTab: FC<TabProps> = ({ tournament: t, schedule }) => {
   const { i18n } = useLingui();
+  const expected = useMemo(() => expectedDayRounds(t, schedule), [t, schedule]);
   const update = useUpdateSearch();
   const openMatch = useOpenMatch();
   const matcher = useFavoritesMatcher();
@@ -186,6 +196,7 @@ export const OverviewTab: FC<TabProps> = ({ tournament: t, schedule }) => {
               <DayRow
                 key={d.index}
                 day={d}
+                expected={expected.get(d.date)?.long}
                 past={schedule.todayIndex >= 0 && d.index < schedule.todayIndex && t.status === 'live'}
                 disabled={!hasMatches}
                 onOpen={openDay}
