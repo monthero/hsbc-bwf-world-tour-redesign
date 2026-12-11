@@ -1,8 +1,10 @@
-import { i18n } from '@lingui/core';
+import { i18n, type I18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { z } from 'zod';
 
 import { GROUP_ROUND_NAMES } from '~/constants';
 import type { EventCode, Match, Side, Team, TournamentSchedule } from '~/types';
+import { formatDiff, isolate } from '~/utils/format';
 import { gameDone, matchScoring } from '~/utils/live';
 import { opposite, winnerSide } from '~/utils/matches';
 
@@ -34,11 +36,21 @@ export interface GroupRound {
   matches: Match[];
 }
 
+export const TieBreak = z.enum(['headToHead', 'games', 'points', 'lots']);
+export type TieBreak = z.infer<typeof TieBreak>;
+
+export interface TieStep {
+  by: TieBreak;
+  rows: GroupRow[];
+  first: boolean;
+}
+
 export interface Group {
   id: string;
   started: boolean;
   complete: boolean;
   rows: GroupRow[];
+  steps: TieStep[];
   rounds: GroupRound[];
 }
 
@@ -48,7 +60,12 @@ const SIDES: readonly Side[] = [0, 1];
 
 const gameDiff: Score = (r) => r.gamesWon - r.gamesLost;
 const pointDiff: Score = (r) => r.pointsWon - r.pointsLost;
-const TIE_BREAKS: readonly Score[] = [gameDiff, pointDiff];
+const TIE_BREAKS = [
+  { by: TieBreak.enum.games, score: gameDiff },
+  { by: TieBreak.enum.points, score: pointDiff },
+] as const;
+
+type Break = (typeof TIE_BREAKS)[number];
 const STOPPED_NOTES = new Set(['Retired', 'Walkover']);
 
 const decided = (m: Match) => winnerSide(m) !== null;
@@ -123,23 +140,49 @@ const headToHead = (a: GroupRow, b: GroupRow, matches: readonly Match[]) => {
   return m.teams[side].key === b.team.key ? [b, a] : [a, b];
 };
 
-const breakTie = (rows: GroupRow[], matches: readonly Match[], scores: readonly Score[]): GroupRow[] => {
+const breakTie = (
+  rows: GroupRow[],
+  matches: readonly Match[],
+  breaks: readonly Break[],
+  steps: TieStep[],
+): GroupRow[] => {
+  if (rows.length < 2) return rows;
+  const first = breaks.length === TIE_BREAKS.length;
   const [a, b] = rows;
   const settled = rows.length === 2 && a && b ? headToHead(a, b, matches) : null;
-  if (settled) return settled;
-  const [score, ...rest] = scores;
-  if (rows.length < 2 || !score) return rows;
-  return splitBy(rows, score).flatMap((tied) => breakTie(tied, matches, rest));
+  if (settled) {
+    steps.push({ by: TieBreak.enum.headToHead, rows: settled, first });
+    return settled;
+  }
+  const [next, ...rest] = breaks;
+  if (!next) {
+    steps.push({ by: TieBreak.enum.lots, rows, first });
+    return rows;
+  }
+  const parts = splitBy(rows, next.score);
+  if (parts.length > 1) steps.push({ by: next.by, rows: parts.flat(), first });
+  return parts.flatMap((tied) => breakTie(tied, matches, rest, steps));
 };
 
-const rankRows = (rows: GroupRow[], matches: readonly Match[]) =>
-  splitBy([...rows].sort(bySeed), (r) => r.won).flatMap((tied) => breakTie(tied, matches, TIE_BREAKS));
+const rankRows = (rows: GroupRow[], matches: readonly Match[], steps: TieStep[]) =>
+  splitBy([...rows].sort(bySeed), (r) => r.won).flatMap((tied) => breakTie(tied, matches, TIE_BREAKS, steps));
 
-const markStatus = (ranked: GroupRow[], matches: readonly Match[]) => {
+const spansCut = (ranked: readonly GroupRow[], rows: readonly GroupRow[]) => {
+  const places = rows.map((r) => ranked.indexOf(r));
+  return Math.min(...places) < ADVANCE && Math.max(...places) >= ADVANCE;
+};
+
+const markStatus = (ranked: GroupRow[], matches: readonly Match[], steps: readonly TieStep[]) => {
   const left = matches.filter((m) => !decided(m) && m.teams.every((t) => t.key));
   if (left.length === matches.length) return;
   if (!left.length) {
-    for (const [i, row] of ranked.entries()) row.status = i < ADVANCE ? 'through' : 'out';
+    const unsure = new Set(
+      steps.flatMap((s) => (s.by === TieBreak.enum.lots && spansCut(ranked, s.rows) ? s.rows : [])),
+    );
+    for (const [i, row] of ranked.entries()) {
+      if (unsure.has(row)) continue;
+      row.status = i < ADVANCE ? 'through' : 'out';
+    }
     return;
   }
   const canMiss = new Set<string>();
@@ -206,14 +249,16 @@ export const buildGroups = (schedule: TournamentSchedule, groups: readonly Match
       const withdrawn = rows.filter((r) => gone.has(r.team.key));
       const byKey = new Map(playing.map((r) => [r.team.key, r]));
       for (const m of counted) addResult(byKey, m);
-      const ranked = rankRows(playing, counted);
-      markStatus(ranked, counted);
+      const steps: TieStep[] = [];
+      const ranked = rankRows(playing, counted, steps);
+      markStatus(ranked, counted, steps);
       for (const r of withdrawn) r.status = 'withdrawn';
       return {
         id,
         started: counted.some(decided),
         complete: counted.length > 0 && counted.every(decided),
         rows: [...ranked, ...withdrawn],
+        steps,
         rounds: buildRounds(schedule, ev, matches),
       };
     });
@@ -230,13 +275,99 @@ const WINNER_HINT = msg({
   comment: 'Empty World Tour Finals semi-final slot: the winner of this group goes here, e.g. "Group A winner"',
 });
 
+const groupWinner = ({ complete, rows, steps }: Group) => {
+  const top = rows.at(0);
+  if (!complete || !top || steps.some((s) => s.by === TieBreak.enum.lots && s.rows.includes(top))) return null;
+  return top.team;
+};
+
+const WINS = msg({
+  message: '{count, plural, one {# win} other {# wins}}',
+  comment:
+    'World Tour Finals group, why a player or pair finished in their place: group matches won, e.g. "2 wins". Followed by tie-break reasons joined with " · "',
+});
+
+const GAME_DIFFERENCE = msg({
+  message: 'game difference {diff}',
+  comment:
+    'World Tour Finals group tie-break reason: games won minus games lost, e.g. "2 wins · game difference +1". Lowercase where the language allows, as it follows "2 wins ·"',
+});
+
+const POINT_DIFFERENCE = msg({
+  message: 'point difference {diff}',
+  comment:
+    'World Tour Finals group tie-break reason: points won minus points lost, e.g. "2 wins · game difference +2 · point difference +19". Lowercase where the language allows',
+});
+
+const BEAT = msg({
+  message: 'beat {name}',
+  comment:
+    'World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and won the match between them, e.g. "2 wins · beat Ginting". Lowercase where the language allows',
+});
+
+const LOST_TO = msg({
+  message: 'lost to {name}',
+  comment:
+    'World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and lost the match between them, e.g. "2 wins · lost to Axelsen". Lowercase where the language allows',
+});
+
+const DRAWING_LOTS = msg({
+  message: 'drawing lots',
+  comment:
+    'World Tour Finals group tie-break reason, last step: still level on wins, game difference and point difference, so BWF draws lots to decide the order',
+});
+
+const WITHDREW = msg({
+  message: 'Withdrew · all group results deleted',
+  comment:
+    'World Tour Finals group: this player or pair retired or gave a walkover, so under BWF rules all their group matches are removed from the table',
+});
+
+export interface GroupReason {
+  row: GroupRow;
+  name: string;
+  parts: string[];
+}
+
+const shortName = (team: Team) => isolate(team.players.map((p) => p.surname).join(' / '));
+
+const stepReason = (tr: I18n, { by, rows }: TieStep, row: GroupRow) => {
+  switch (by) {
+    case TieBreak.enum.headToHead: {
+      const other = rows.find((r) => r !== row);
+      const name = other ? shortName(other.team) : '';
+      return tr._({ ...(rows.at(0) === row ? BEAT : LOST_TO), values: { name } });
+    }
+    case TieBreak.enum.games:
+      return tr._({ ...GAME_DIFFERENCE, values: { diff: formatDiff(gameDiff(row)) } });
+    case TieBreak.enum.points:
+      return tr._({ ...POINT_DIFFERENCE, values: { diff: formatDiff(pointDiff(row)) } });
+    case TieBreak.enum.lots:
+      return tr._(DRAWING_LOTS);
+  }
+};
+
+const rowReason = (tr: I18n, row: GroupRow, steps: readonly TieStep[]) => {
+  if (row.status === 'withdrawn') return [tr._(WITHDREW)];
+  const mine = steps.filter((s) => s.rows.includes(row));
+  const parts = [tr._({ ...WINS, values: { count: row.won } })];
+  const levelOnGames =
+    mine.some((s) => s.by === TieBreak.enum.points) && !mine.some((s) => s.by === TieBreak.enum.games);
+  if (levelOnGames) parts.push(tr._({ ...GAME_DIFFERENCE, values: { diff: formatDiff(gameDiff(row)) } }));
+  for (const step of mine) parts.push(stepReason(tr, step, row));
+  return parts;
+};
+
+export const explainGroup = ({ rows, steps }: Group, tr: I18n): GroupReason[] =>
+  rows.map((row) => ({ row, name: shortName(row.team), parts: rowReason(tr, row, steps) }));
+
 export const seedKnockout = (bracket: Bracket, groups: readonly Group[]): Bracket => {
   const [first, ...rest] = bracket.columns;
   if (!first) return bracket;
   const boxes = first.boxes.map((box, j): BracketBox => {
     const group = groups.at(j);
     if (!group || box.teams.some(Boolean)) return box;
-    const winner = group.complete ? (group.rows.at(0)?.team ?? null) : null;
+    const winner = groupWinner(group);
     return {
       ...box,
       teams: [winner, null],

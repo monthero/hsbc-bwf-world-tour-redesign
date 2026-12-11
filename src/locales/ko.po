@@ -142,6 +142,11 @@ msgstr "{count, plural, other {동영상 #개}}"
 msgid "{count, plural, one {# week} other {# weeks}}"
 msgstr "{count, plural, other {#주}}"
 
+#. World Tour Finals group, why a player or pair finished in their place: group matches won, e.g. "2 wins". Followed by tie-break reasons joined with " · "
+#: src/pages/tournament/components/draw/groups.ts
+msgid "{count, plural, one {# win} other {# wins}}"
+msgstr "{count, plural, other {#승}}"
+
 #. Countdown to the World Tour Finals, shown under a big number (the count is shown separately), e.g. "12" / "days to go"
 #: src/utils/season.ts
 msgid "{count, plural, one {day to go} other {days to go}}"
@@ -785,6 +790,11 @@ msgstr "일정으로 돌아가기"
 msgid "Banner photo"
 msgstr "배너 사진"
 
+#. World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and won the match between them, e.g. "2 wins · beat Ginting". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "beat {name}"
+msgstr "{name} 상대 승리"
+
 #. Best world ranking reached; rank is e.g. #3
 #: src/pages/player/components/RankingsTab.tsx
 msgid "best <0>{best}</0>"
@@ -1231,6 +1241,11 @@ msgstr "북한"
 msgid "Draw"
 msgstr "대진표"
 
+#. World Tour Finals group tie-break reason, last step: still level on wins, game difference and point difference, so BWF draws lots to decide the order
+#: src/pages/tournament/components/draw/groups.ts
+msgid "drawing lots"
+msgstr "추첨"
+
 #. Tournament overview: label for the number of events and the size of each event’s draw (bracket)
 #: src/pages/tournament/components/OverviewTab.tsx
 msgid "Draws"
@@ -1556,6 +1571,11 @@ msgstr "{game}게임"
 msgid "Game {next} next"
 msgstr "다음 {next}게임"
 
+#. World Tour Finals group tie-break reason: games won minus games lost, e.g. "2 wins · game difference +1". Lowercase where the language allows, as it follows "2 wins ·"
+#: src/pages/tournament/components/draw/groups.ts
+msgid "game difference {diff}"
+msgstr "게임 득실차 {diff}"
+
 #. Live match: this side wins the current game if it wins the next rally
 #: src/utils/live.ts
 msgid "Game point"
@@ -1687,6 +1707,11 @@ msgstr "투어 안내"
 #: src/utils/meta.ts
 msgid "How the HSBC BWF World Tour works: tournament levels, ranking points, the season so far and the race to the World Tour Finals."
 msgstr "HSBC BWF World Tour의 운영 방식: 대회 등급, 랭킹 포인트, 지금까지의 시즌, World Tour Finals 진출 경쟁."
+
+#. World Tour Finals group, heading above the list that says why each player or pair finished in their place, shown once all group matches are played
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "How the places were decided"
+msgstr "순위 결정 근거"
 
 #. Podium tab section: how far each seeded (top-ranked) player or pair got in each event
 #: src/pages/tournament/components/PodiumTab.tsx
@@ -2063,6 +2088,11 @@ msgstr "패"
 #: src/utils/matches.ts
 msgid "Lost · Group {group}"
 msgstr "패 · {group}조"
+
+#. World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and lost the match between them, e.g. "2 wins · lost to Axelsen". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "lost to {name}"
+msgstr "{name} 상대 패배"
 
 #. Tooltip on a recent-form tile: match lost against these opponents at this tournament
 #: src/pages/player/components/OverviewTab.tsx
@@ -2766,6 +2796,11 @@ msgstr "경기 중"
 #: src/pages/tournament/constants.ts
 msgid "Podium"
 msgstr "시상대"
+
+#. World Tour Finals group tie-break reason: points won minus points lost, e.g. "2 wins · game difference +2 · point difference +19". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "point difference {diff}"
+msgstr "점수 득실차 {diff}"
 
 #. Group table tooltip on the points won–lost, e.g. "Point difference: +21"
 #: src/pages/tournament/components/draw/GroupStage.tsx
@@ -4189,6 +4224,11 @@ msgstr "파트너: {surname}"
 #: src/pages/tournament/components/players/entries.ts
 msgid "Withdrawn"
 msgstr "출전 취소"
+
+#. World Tour Finals group: this player or pair retired or gave a walkover, so under BWF rules all their group matches are removed from the table
+#: src/pages/tournament/components/draw/groups.ts
+msgid "Withdrew · all group results deleted"
+msgstr "기권 · 조별리그 전 경기 결과 삭제"
 
 #. World Tour Finals group table: this player or pair retired or gave a walkover, so all their group matches are left out of the table
 #: src/pages/tournament/components/draw/GroupStage.tsx

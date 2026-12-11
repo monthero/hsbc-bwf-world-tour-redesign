@@ -3,19 +3,19 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { Collapse, VisuallyHidden } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { clsx } from 'clsx';
-import { memo, type CSSProperties, type FC, type ReactNode } from 'react';
+import { memo, useMemo, type CSSProperties, type FC, type ReactNode } from 'react';
 
 import type { MediaItem } from '~/api/schemas';
 import { followMark } from '~/components/follow';
 import { TeamPlayers } from '~/components/match';
-import { IconExpand, LiveDot, SectionTitle, Tip } from '~/components/ui';
+import { IconCheck, IconClose, IconExpand, LiveDot, SectionTitle, Tip } from '~/components/ui';
 import type { EventCode } from '~/types';
 import { formatDiff, formatNumber, formatRecord } from '~/utils/format';
 import { isDoubles } from '~/utils/matches';
 
 import { MatchCard } from '../matches/MatchCard';
 import type { DimTest } from './bracket';
-import { ADVANCE, type Group, type GroupRow, type GroupStatus } from './groups';
+import { ADVANCE, explainGroup, type Group, type GroupReason, type GroupRow, type GroupStatus } from './groups';
 
 import draw from './Draw.module.css';
 import classes from './Groups.module.css';
@@ -131,14 +131,34 @@ const StandingRow = memo<{ row: GroupRow; rank: number; event: EventCode; below:
   },
 );
 
+const ReasonLine: FC<{ reason: GroupReason }> = ({ reason: { row, name, parts } }) => {
+  const { i18n } = useLingui();
+  return (
+    <li className={classes.reason} data-status={row.status ?? undefined}>
+      <span className={classes.reasonMark}>
+        {row.status === 'through' && <IconCheck size={14} />}
+        {(row.status === 'out' || row.status === 'withdrawn') && <IconClose size={14} />}
+        {row.status && <VisuallyHidden>{i18n._(STATUS_LABELS[row.status])}</VisuallyHidden>}
+      </span>
+      <span className={classes.reasonName}>{name}</span>
+      <span className={classes.reasonParts}>
+        {parts.map((p) => (
+          <span key={p}>{p}</span>
+        ))}
+      </span>
+    </li>
+  );
+};
+
 const colStyle = (col: number) => ({ '--col': col }) as CSSProperties;
 
 const GroupTable = memo<{ group: Group; event: EventCode; col: number }>(({ group, event, col }) => {
   const { t, i18n } = useLingui();
+  const reasons = useMemo(() => (group.complete ? explainGroup(group, i18n) : []), [group, i18n]);
   return (
     <section className={clsx(utils.card, classes.card)} style={colStyle(col)}>
       <h3 className={classes.title}>{i18n._({ ...GROUP_TITLE, values: { id: group.id } })}</h3>
-      <table className={classes.table}>
+      <table className={classes.table} data-complete={group.complete || undefined}>
         <thead>
           <tr>
             <th
@@ -244,6 +264,20 @@ const GroupTable = memo<{ group: Group; event: EventCode; col: number }>(({ grou
           ))}
         </tbody>
       </table>
+      {reasons.length > 0 && (
+        <div className={classes.reasons}>
+          <h4 className={classes.reasonsTitle}>
+            <Trans comment="World Tour Finals group, heading above the list that says why each player or pair finished in their place, shown once all group matches are played">
+              How the places were decided
+            </Trans>
+          </h4>
+          <ul className={classes.reasonsList}>
+            {reasons.map((r) => (
+              <ReasonLine key={r.row.team.key} reason={r} />
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 });

@@ -126,6 +126,10 @@
   color: var(--bwf-text-3);
 }
 
+.table[data-complete] .row[data-status='through'] td {
+  background: var(--bwf-win-bg);
+}
+
 .row[data-status='through'] .rankMark {
   background: var(--bwf-win-bg);
   color: var(--bwf-win);
@@ -136,6 +140,73 @@
   .team,
   .stat {
     opacity: 0.55;
+  }
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block-start: 12px;
+  border-top: 1px solid var(--bwf-line);
+}
+
+.reasonsTitle {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bwf-text-3);
+}
+
+.reasonsList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.reason {
+  display: grid;
+  grid-template-columns: 14px max-content 1fr;
+  align-items: baseline;
+  gap: 2px 8px;
+  color: var(--bwf-text-2);
+}
+
+.reasonMark {
+  display: inline-flex;
+  align-self: center;
+  color: var(--bwf-faint);
+
+  .reason[data-status='through'] & {
+    color: var(--bwf-win);
+  }
+}
+
+.reasonName {
+  font-weight: 600;
+  color: var(--bwf-text);
+}
+
+.reasonParts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35em;
+  min-width: 0;
+
+  span + span::before {
+    content: '·';
+    margin-inline-end: 0.35em;
+    color: var(--bwf-faint);
+  }
+
+  span:last-child {
+    font-weight: 600;
+    color: var(--bwf-text);
   }
 }
 
@@ -210,6 +281,14 @@
   .rankMark {
     min-width: 26px;
     height: 26px;
+    font-size: 14px;
+  }
+
+  .reasonsTitle {
+    font-size: 13px;
+  }
+
+  .reasonsList {
     font-size: 14px;
   }
 
@@ -291,5 +370,13 @@
 
   .table td.stat {
     font-size: 12px;
+  }
+
+  .reason {
+    grid-template-columns: 14px 1fr;
+  }
+
+  .reasonParts {
+    grid-column: 2;
   }
 }

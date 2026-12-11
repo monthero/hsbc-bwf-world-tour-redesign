@@ -142,6 +142,11 @@ msgstr "{count, plural, one {# video} other {# videos}}"
 msgid "{count, plural, one {# week} other {# weeks}}"
 msgstr "{count, plural, one {# semana} other {# semanas}}"
 
+#. World Tour Finals group, why a player or pair finished in their place: group matches won, e.g. "2 wins". Followed by tie-break reasons joined with " · "
+#: src/pages/tournament/components/draw/groups.ts
+msgid "{count, plural, one {# win} other {# wins}}"
+msgstr "{count, plural, one {# victoria} other {# victorias}}"
+
 #. Countdown to the World Tour Finals, shown under a big number (the count is shown separately), e.g. "12" / "days to go"
 #: src/utils/season.ts
 msgid "{count, plural, one {day to go} other {days to go}}"
@@ -785,6 +790,11 @@ msgstr "Volver al calendario"
 msgid "Banner photo"
 msgstr "Foto de portada"
 
+#. World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and won the match between them, e.g. "2 wins · beat Ginting". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "beat {name}"
+msgstr "victoria ante {name}"
+
 #. Best world ranking reached; rank is e.g. #3
 #: src/pages/player/components/RankingsTab.tsx
 msgid "best <0>{best}</0>"
@@ -1231,6 +1241,11 @@ msgstr "Corea del Norte"
 msgid "Draw"
 msgstr "Cuadro"
 
+#. World Tour Finals group tie-break reason, last step: still level on wins, game difference and point difference, so BWF draws lots to decide the order
+#: src/pages/tournament/components/draw/groups.ts
+msgid "drawing lots"
+msgstr "sorteo"
+
 #. Tournament overview: label for the number of events and the size of each event’s draw (bracket)
 #: src/pages/tournament/components/OverviewTab.tsx
 msgid "Draws"
@@ -1556,6 +1571,11 @@ msgstr "Set {game}"
 msgid "Game {next} next"
 msgstr "Próximo: set {next}"
 
+#. World Tour Finals group tie-break reason: games won minus games lost, e.g. "2 wins · game difference +1". Lowercase where the language allows, as it follows "2 wins ·"
+#: src/pages/tournament/components/draw/groups.ts
+msgid "game difference {diff}"
+msgstr "diferencia de sets {diff}"
+
 #. Live match: this side wins the current game if it wins the next rally
 #: src/utils/live.ts
 msgid "Game point"
@@ -1687,6 +1707,11 @@ msgstr "Cómo funciona"
 #: src/utils/meta.ts
 msgid "How the HSBC BWF World Tour works: tournament levels, ranking points, the season so far and the race to the World Tour Finals."
 msgstr "Cómo funciona el HSBC BWF World Tour: categorías de torneos, puntos de ranking, la temporada hasta ahora y la carrera hacia las World Tour Finals."
+
+#. World Tour Finals group, heading above the list that says why each player or pair finished in their place, shown once all group matches are played
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "How the places were decided"
+msgstr "Cómo se decidieron los puestos"
 
 #. Podium tab section: how far each seeded (top-ranked) player or pair got in each event
 #: src/pages/tournament/components/PodiumTab.tsx
@@ -2063,6 +2088,11 @@ msgstr "DERROTA"
 #: src/utils/matches.ts
 msgid "Lost · Group {group}"
 msgstr "Derrota · Grupo {group}"
+
+#. World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and lost the match between them, e.g. "2 wins · lost to Axelsen". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "lost to {name}"
+msgstr "derrota ante {name}"
 
 #. Tooltip on a recent-form tile: match lost against these opponents at this tournament
 #: src/pages/player/components/OverviewTab.tsx
@@ -2766,6 +2796,11 @@ msgstr "En pista ahora"
 #: src/pages/tournament/constants.ts
 msgid "Podium"
 msgstr "Podio"
+
+#. World Tour Finals group tie-break reason: points won minus points lost, e.g. "2 wins · game difference +2 · point difference +19". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "point difference {diff}"
+msgstr "diferencia de puntos {diff}"
 
 #. Group table tooltip on the points won–lost, e.g. "Point difference: +21"
 #: src/pages/tournament/components/draw/GroupStage.tsx
@@ -4189,6 +4224,11 @@ msgstr "con {surname}"
 #: src/pages/tournament/components/players/entries.ts
 msgid "Withdrawn"
 msgstr "Baja"
+
+#. World Tour Finals group: this player or pair retired or gave a walkover, so under BWF rules all their group matches are removed from the table
+#: src/pages/tournament/components/draw/groups.ts
+msgid "Withdrew · all group results deleted"
+msgstr "Retirada · se anulan todos sus resultados del grupo"
 
 #. World Tour Finals group table: this player or pair retired or gave a walkover, so all their group matches are left out of the table
 #: src/pages/tournament/components/draw/GroupStage.tsx

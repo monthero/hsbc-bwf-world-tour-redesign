@@ -142,6 +142,11 @@ msgstr "{count, plural, other {# video}}"
 msgid "{count, plural, one {# week} other {# weeks}}"
 msgstr "{count, plural, other {# pekan}}"
 
+#. World Tour Finals group, why a player or pair finished in their place: group matches won, e.g. "2 wins". Followed by tie-break reasons joined with " · "
+#: src/pages/tournament/components/draw/groups.ts
+msgid "{count, plural, one {# win} other {# wins}}"
+msgstr "{count, plural, other {# kemenangan}}"
+
 #. Countdown to the World Tour Finals, shown under a big number (the count is shown separately), e.g. "12" / "days to go"
 #: src/utils/season.ts
 msgid "{count, plural, one {day to go} other {days to go}}"
@@ -785,6 +790,11 @@ msgstr "Kembali ke kalender"
 msgid "Banner photo"
 msgstr "Foto banner"
 
+#. World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and won the match between them, e.g. "2 wins · beat Ginting". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "beat {name}"
+msgstr "mengalahkan {name}"
+
 #. Best world ranking reached; rank is e.g. #3
 #: src/pages/player/components/RankingsTab.tsx
 msgid "best <0>{best}</0>"
@@ -1231,6 +1241,11 @@ msgstr "Korea Utara"
 msgid "Draw"
 msgstr "Bagan"
 
+#. World Tour Finals group tie-break reason, last step: still level on wins, game difference and point difference, so BWF draws lots to decide the order
+#: src/pages/tournament/components/draw/groups.ts
+msgid "drawing lots"
+msgstr "pengundian"
+
 #. Tournament overview: label for the number of events and the size of each event’s draw (bracket)
 #: src/pages/tournament/components/OverviewTab.tsx
 msgid "Draws"
@@ -1556,6 +1571,11 @@ msgstr "Gim {game}"
 msgid "Game {next} next"
 msgstr "Gim {next} berikutnya"
 
+#. World Tour Finals group tie-break reason: games won minus games lost, e.g. "2 wins · game difference +1". Lowercase where the language allows, as it follows "2 wins ·"
+#: src/pages/tournament/components/draw/groups.ts
+msgid "game difference {diff}"
+msgstr "selisih gim {diff}"
+
 #. Live match: this side wins the current game if it wins the next rally
 #: src/utils/live.ts
 msgid "Game point"
@@ -1687,6 +1707,11 @@ msgstr "Cara kerjanya"
 #: src/utils/meta.ts
 msgid "How the HSBC BWF World Tour works: tournament levels, ranking points, the season so far and the race to the World Tour Finals."
 msgstr "Cara kerja HSBC BWF World Tour: level turnamen, poin peringkat, perjalanan musim sejauh ini, dan persaingan menuju World Tour Finals."
+
+#. World Tour Finals group, heading above the list that says why each player or pair finished in their place, shown once all group matches are played
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "How the places were decided"
+msgstr "Penentuan peringkat"
 
 #. Podium tab section: how far each seeded (top-ranked) player or pair got in each event
 #: src/pages/tournament/components/PodiumTab.tsx
@@ -2063,6 +2088,11 @@ msgstr "KALAH"
 #: src/utils/matches.ts
 msgid "Lost · Group {group}"
 msgstr "Kalah · Grup {group}"
+
+#. World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and lost the match between them, e.g. "2 wins · lost to Axelsen". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "lost to {name}"
+msgstr "kalah dari {name}"
 
 #. Tooltip on a recent-form tile: match lost against these opponents at this tournament
 #: src/pages/player/components/OverviewTab.tsx
@@ -2766,6 +2796,11 @@ msgstr "Sedang bertanding"
 #: src/pages/tournament/constants.ts
 msgid "Podium"
 msgstr "Podium"
+
+#. World Tour Finals group tie-break reason: points won minus points lost, e.g. "2 wins · game difference +2 · point difference +19". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "point difference {diff}"
+msgstr "selisih poin {diff}"
 
 #. Group table tooltip on the points won–lost, e.g. "Point difference: +21"
 #: src/pages/tournament/components/draw/GroupStage.tsx
@@ -4189,6 +4224,11 @@ msgstr "dengan {surname}"
 #: src/pages/tournament/components/players/entries.ts
 msgid "Withdrawn"
 msgstr "Menarik diri"
+
+#. World Tour Finals group: this player or pair retired or gave a walkover, so under BWF rules all their group matches are removed from the table
+#: src/pages/tournament/components/draw/groups.ts
+msgid "Withdrew · all group results deleted"
+msgstr "Menarik diri · semua hasil grup dihapus"
 
 #. World Tour Finals group table: this player or pair retired or gave a walkover, so all their group matches are left out of the table
 #: src/pages/tournament/components/draw/GroupStage.tsx
