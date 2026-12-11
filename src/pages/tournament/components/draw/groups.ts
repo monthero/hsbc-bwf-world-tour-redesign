@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { GROUP_ROUND_NAMES } from '~/constants';
 import type { EventCode, Match, Side, Team, TournamentSchedule } from '~/types';
-import { formatDiff, isolate } from '~/utils/format';
+import { formatDiff, formatList, isolate } from '~/utils/format';
 import { gameDone, matchScoring } from '~/utils/live';
 import { opposite, winnerSide } from '~/utils/matches';
 
@@ -42,7 +42,7 @@ export type TieBreak = z.infer<typeof TieBreak>;
 export interface TieStep {
   by: TieBreak;
   rows: GroupRow[];
-  first: boolean;
+  depth: number;
 }
 
 export interface Group {
@@ -147,20 +147,20 @@ const breakTie = (
   steps: TieStep[],
 ): GroupRow[] => {
   if (rows.length < 2) return rows;
-  const first = breaks.length === TIE_BREAKS.length;
+  const depth = TIE_BREAKS.length - breaks.length;
   const [a, b] = rows;
   const settled = rows.length === 2 && a && b ? headToHead(a, b, matches) : null;
   if (settled) {
-    steps.push({ by: TieBreak.enum.headToHead, rows: settled, first });
+    steps.push({ by: TieBreak.enum.headToHead, rows: settled, depth });
     return settled;
   }
   const [next, ...rest] = breaks;
   if (!next) {
-    steps.push({ by: TieBreak.enum.lots, rows, first });
+    steps.push({ by: TieBreak.enum.lots, rows, depth });
     return rows;
   }
   const parts = splitBy(rows, next.score);
-  if (parts.length > 1) steps.push({ by: next.by, rows: parts.flat(), first });
+  if (parts.length > 1) steps.push({ by: next.by, rows: parts.flat(), depth });
   return parts.flatMap((tied) => breakTie(tied, matches, rest, steps));
 };
 
@@ -281,85 +281,103 @@ const groupWinner = ({ complete, rows, steps }: Group) => {
   return top.team;
 };
 
-const WINS = msg({
-  message: '{count, plural, one {# win} other {# wins}}',
+const WINS_EACH = msg({
+  message: '{count, plural, one {# win each} other {# wins each}}',
   comment:
-    'World Tour Finals group, why a player or pair finished in their place: group matches won, e.g. "2 wins". Followed by tie-break reasons joined with " · "',
+    'World Tour Finals group tie-break line: the players or pairs below won the same number of group matches, e.g. "2 wins each · Farhan beat Chou"',
+});
+
+const LEVEL_AFTER = [
+  null,
+  msg({
+    message: 'same game difference',
+    comment:
+      'World Tour Finals group tie-break line: they were also equal on games won minus games lost, e.g. "2 wins each · same game difference · Axelsen beat Ginting". Lowercase where the language allows',
+  }),
+  msg({
+    message: 'same game and point difference',
+    comment:
+      'World Tour Finals group tie-break line: they were also equal on games won minus lost and on points won minus lost. Lowercase where the language allows',
+  }),
+] as const;
+
+const BEAT = msg({
+  message: '{winner} beat {loser}',
+  comment: 'World Tour Finals group tie-break line: the match between the two decided who ranks higher',
 });
 
 const GAME_DIFFERENCE = msg({
-  message: 'game difference {diff}',
+  message: 'game difference: {ranking}',
   comment:
-    'World Tour Finals group tie-break reason: games won minus games lost, e.g. "2 wins · game difference +1". Lowercase where the language allows, as it follows "2 wins ·"',
+    'World Tour Finals group tie-break line: games won minus games lost decided. {ranking} is a list like "Shi +2, Axelsen +1 and Ginting +1". Lowercase where the language allows',
 });
 
 const POINT_DIFFERENCE = msg({
-  message: 'point difference {diff}',
+  message: 'point difference: {ranking}',
   comment:
-    'World Tour Finals group tie-break reason: points won minus points lost, e.g. "2 wins · game difference +2 · point difference +19". Lowercase where the language allows',
-});
-
-const BEAT = msg({
-  message: 'beat {name}',
-  comment:
-    'World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and won the match between them, e.g. "2 wins · beat Ginting". Lowercase where the language allows',
-});
-
-const LOST_TO = msg({
-  message: 'lost to {name}',
-  comment:
-    'World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and lost the match between them, e.g. "2 wins · lost to Axelsen". Lowercase where the language allows',
+    'World Tour Finals group tie-break line: points won minus points lost decided. {ranking} is a list like "Antonsen +19, Christie +13 and Li +4". Lowercase where the language allows',
 });
 
 const DRAWING_LOTS = msg({
-  message: 'drawing lots',
+  message: 'drawing lots between {names}',
   comment:
-    'World Tour Finals group tie-break reason, last step: still level on wins, game difference and point difference, so BWF draws lots to decide the order',
+    'World Tour Finals group tie-break line, last step: still equal after every other rule, so BWF draws lots. Lowercase where the language allows',
 });
 
 const WITHDREW = msg({
-  message: 'Withdrew · all group results deleted',
-  comment:
-    'World Tour Finals group: this player or pair retired or gave a walkover, so under BWF rules all their group matches are removed from the table',
+  message: '{count, plural, one {{names} withdrew} other {{names} withdrew}}',
+  comment: 'World Tour Finals group: {names} (one or more players or pairs) retired or gave a walkover',
 });
 
-export interface GroupReason {
-  row: GroupRow;
-  name: string;
-  parts: string[];
-}
+const RESULTS_DELETED = msg({
+  message: 'all their group results deleted',
+  comment:
+    'World Tour Finals group, after "Lee withdrew ·": under BWF rules all their group matches are removed from the table. Lowercase where the language allows',
+});
+
+const DIFF_ITEM = msg({
+  message: '{name} {diff}',
+  comment: 'One entry in a tie-break list: a player or pair and their game or point difference, e.g. "Shi +2"',
+});
 
 const shortName = (team: Team) => isolate(team.players.map((p) => p.surname).join(' / '));
 
-const stepReason = (tr: I18n, { by, rows }: TieStep, row: GroupRow) => {
+const names = (rows: readonly GroupRow[]) => formatList(rows.map((r) => shortName(r.team)));
+
+const ranking = (tr: I18n, rows: readonly GroupRow[], score: Score) =>
+  formatList(rows.map((r) => tr._({ ...DIFF_ITEM, values: { name: shortName(r.team), diff: formatDiff(score(r)) } })));
+
+const decision = (tr: I18n, { by, rows }: TieStep) => {
   switch (by) {
     case TieBreak.enum.headToHead: {
-      const other = rows.find((r) => r !== row);
-      const name = other ? shortName(other.team) : '';
-      return tr._({ ...(rows.at(0) === row ? BEAT : LOST_TO), values: { name } });
+      const [winner, loser] = rows.map((r) => shortName(r.team));
+      return tr._({ ...BEAT, values: { winner, loser } });
     }
     case TieBreak.enum.games:
-      return tr._({ ...GAME_DIFFERENCE, values: { diff: formatDiff(gameDiff(row)) } });
+      return tr._({ ...GAME_DIFFERENCE, values: { ranking: ranking(tr, rows, gameDiff) } });
     case TieBreak.enum.points:
-      return tr._({ ...POINT_DIFFERENCE, values: { diff: formatDiff(pointDiff(row)) } });
+      return tr._({ ...POINT_DIFFERENCE, values: { ranking: ranking(tr, rows, pointDiff) } });
     case TieBreak.enum.lots:
-      return tr._(DRAWING_LOTS);
+      return tr._({ ...DRAWING_LOTS, values: { names: names(rows) } });
   }
 };
 
-const rowReason = (tr: I18n, row: GroupRow, steps: readonly TieStep[]) => {
-  if (row.status === 'withdrawn') return [tr._(WITHDREW)];
-  const mine = steps.filter((s) => s.rows.includes(row));
-  const parts = [tr._({ ...WINS, values: { count: row.won } })];
-  const levelOnGames =
-    mine.some((s) => s.by === TieBreak.enum.points) && !mine.some((s) => s.by === TieBreak.enum.games);
-  if (levelOnGames) parts.push(tr._({ ...GAME_DIFFERENCE, values: { diff: formatDiff(gameDiff(row)) } }));
-  for (const step of mine) parts.push(stepReason(tr, step, row));
-  return parts;
+const stepLine = (tr: I18n, step: TieStep) => {
+  const level = LEVEL_AFTER.at(step.depth);
+  return [
+    tr._({ ...WINS_EACH, values: { count: step.rows.at(0)?.won ?? 0 } }),
+    ...(level ? [tr._(level)] : []),
+    decision(tr, step),
+  ];
 };
 
-export const explainGroup = ({ rows, steps }: Group, tr: I18n): GroupReason[] =>
-  rows.map((row) => ({ row, name: shortName(row.team), parts: rowReason(tr, row, steps) }));
+export const explainGroup = ({ rows, steps }: Group, tr: I18n) => {
+  const withdrawn = rows.filter((r) => r.status === 'withdrawn');
+  const lines = steps.map((step) => stepLine(tr, step));
+  if (!withdrawn.length) return lines;
+  const gone = tr._({ ...WITHDREW, values: { count: withdrawn.length, names: names(withdrawn) } });
+  return [[gone, tr._(RESULTS_DELETED)], ...lines];
+};
 
 export const seedKnockout = (bracket: Bracket, groups: readonly Group[]): Bracket => {
   const [first, ...rest] = bracket.columns;

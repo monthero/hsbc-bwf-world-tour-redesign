@@ -37,6 +37,11 @@ msgstr "{count, plural, other {{label}、#件の記事}}"
 msgid "{count, plural, one {{name}: # event in the calendar} other {{name}: # events in the calendar}}"
 msgstr "{count, plural, other {{name}：カレンダーに#大会}}"
 
+#. World Tour Finals group: {names} (one or more players or pairs) retired or gave a walkover
+#: src/pages/tournament/components/draw/groups.ts
+msgid "{count, plural, one {{names} withdrew} other {{names} withdrew}}"
+msgstr "{count, plural, other {{names}が棄権}}"
+
 #. Number of countries, e.g. "11 countries"
 #: src/utils/format.ts
 msgid "{count, plural, one {# country} other {# countries}}"
@@ -142,10 +147,10 @@ msgstr "{count, plural, other {#本の動画}}"
 msgid "{count, plural, one {# week} other {# weeks}}"
 msgstr "{count, plural, other {#週}}"
 
-#. World Tour Finals group, why a player or pair finished in their place: group matches won, e.g. "2 wins". Followed by tie-break reasons joined with " · "
+#. World Tour Finals group tie-break line: the players or pairs below won the same number of group matches, e.g. "2 wins each · Farhan beat Chou"
 #: src/pages/tournament/components/draw/groups.ts
-msgid "{count, plural, one {# win} other {# wins}}"
-msgstr "{count, plural, other {#勝}}"
+msgid "{count, plural, one {# win each} other {# wins each}}"
+msgstr "{count, plural, other {ともに#勝}}"
 
 #. Countdown to the World Tour Finals, shown under a big number (the count is shown separately), e.g. "12" / "days to go"
 #: src/utils/season.ts
@@ -318,6 +323,11 @@ msgstr "{n, plural, other {#試合が進行中}}"
 msgid "{n, plural, one {# meeting this season} other {# meetings this season}}"
 msgstr "{n, plural, other {今季#回対戦}}"
 
+#. One entry in a tie-break list: a player or pair and their game or point difference, e.g. "Shi +2"
+#: src/pages/tournament/components/draw/groups.ts
+msgid "{name} {diff}"
+msgstr "{name} {diff}"
+
 #. News archive month heading: {name} is the month name, {year} is shown in a lighter style
 #: src/pages/news/components/ArchiveRow.tsx
 msgid "{name} <0>{year}</0>"
@@ -456,6 +466,8 @@ msgid "{weeks, plural, one {for # week} other {for # weeks}}"
 msgstr "{weeks, plural, other {#週間}}"
 
 #. Tooltip on a seeded player’s result: who won the match against whom
+#. World Tour Finals group tie-break line: the match between the two decided who ranks higher
+#: src/pages/tournament/components/draw/groups.ts
 #: src/pages/tournament/utils.ts
 msgid "{winner} beat {loser}"
 msgstr "{winner}が{loser}に勝利"
@@ -581,6 +593,11 @@ msgstr "24時間表示"
 msgid "5 events · {size} per draw"
 msgstr "5種目 · 各ドロー{size}"
 
+#. World Tour Finals tie-break rules tooltip: their group matches no longer count for anyone
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "A player or pair who withdraws or retires has all their group results deleted."
+msgstr "棄権または途中棄権した選手・ペアは、グループリーグの全成績が取り消されます。"
+
 #. Title of the one-time disclaimer shown on the first visit
 #: src/components/disclaimer/DisclaimerModal.tsx
 msgid "A quick note before you start"
@@ -672,6 +689,11 @@ msgstr "すべての成績"
 #: src/pages/tournament/components/MediaTab.tsx
 msgid "All rounds"
 msgstr "すべてのラウンド"
+
+#. World Tour Finals group, after "Lee withdrew ·": under BWF rules all their group matches are removed from the table. Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "all their group results deleted"
+msgstr "グループリーグの全成績を取り消し"
 
 #. Head-to-head toggle: every meeting between the two sides, not just this season
 #: src/components/match/detail/utils.ts
@@ -789,11 +811,6 @@ msgstr "カレンダーに戻る"
 #: src/pages/credits/CreditsPage.tsx
 msgid "Banner photo"
 msgstr "バナー写真"
-
-#. World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and won the match between them, e.g. "2 wins · beat Ginting". Lowercase where the language allows
-#: src/pages/tournament/components/draw/groups.ts
-msgid "beat {name}"
-msgstr "{name}に勝利"
 
 #. Best world ranking reached; rank is e.g. #3
 #: src/pages/player/components/RankingsTab.tsx
@@ -1241,10 +1258,10 @@ msgstr "北朝鮮"
 msgid "Draw"
 msgstr "ドロー"
 
-#. World Tour Finals group tie-break reason, last step: still level on wins, game difference and point difference, so BWF draws lots to decide the order
+#. World Tour Finals group tie-break line, last step: still equal after every other rule, so BWF draws lots. Lowercase where the language allows
 #: src/pages/tournament/components/draw/groups.ts
-msgid "drawing lots"
-msgstr "抽選"
+msgid "drawing lots between {names}"
+msgstr "{names}で抽選"
 
 #. Tournament overview: label for the number of events and the size of each event’s draw (bracket)
 #: src/pages/tournament/components/OverviewTab.tsx
@@ -1571,10 +1588,10 @@ msgstr "第{game}ゲーム"
 msgid "Game {next} next"
 msgstr "次は第{next}ゲーム"
 
-#. World Tour Finals group tie-break reason: games won minus games lost, e.g. "2 wins · game difference +1". Lowercase where the language allows, as it follows "2 wins ·"
+#. World Tour Finals group tie-break line: games won minus games lost decided. {ranking} is a list like "Shi +2, Axelsen +1 and Ginting +1". Lowercase where the language allows
 #: src/pages/tournament/components/draw/groups.ts
-msgid "game difference {diff}"
-msgstr "得失ゲーム差 {diff}"
+msgid "game difference: {ranking}"
+msgstr "得失ゲーム差：{ranking}"
 
 #. Live match: this side wins the current game if it wins the next rally
 #: src/utils/live.ts
@@ -1708,15 +1725,15 @@ msgstr "ツアーの仕組み"
 msgid "How the HSBC BWF World Tour works: tournament levels, ranking points, the season so far and the race to the World Tour Finals."
 msgstr "HSBC BWF World Tourの仕組み：大会レベル、ランキングポイント、今季のここまで、World Tour Finals出場権争い。"
 
-#. World Tour Finals group, heading above the list that says why each player or pair finished in their place, shown once all group matches are played
-#: src/pages/tournament/components/draw/GroupStage.tsx
-msgid "How the places were decided"
-msgstr "順位の決定方法"
-
 #. Podium tab section: how far each seeded (top-ranked) player or pair got in each event
 #: src/pages/tournament/components/PodiumTab.tsx
 msgid "How the seeds did"
 msgstr "シード勢の成績"
+
+#. World Tour Finals group, heading above the lines that say how players or pairs level on matches won were ranked, shown once all group matches are played
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "How the ties were broken"
+msgstr "勝利数が並んだ場合の順位"
 
 #. About page section heading explaining the tournament levels (Super 1000, 750, 500, 300) and ranking points
 #: src/pages/about/constants.ts
@@ -2088,11 +2105,6 @@ msgstr "負け"
 #: src/utils/matches.ts
 msgid "Lost · Group {group}"
 msgstr "敗戦 · グループ{group}"
-
-#. World Tour Finals group tie-break reason: level with {name} (a surname, or two surnames for a pair), and lost the match between them, e.g. "2 wins · lost to Axelsen". Lowercase where the language allows
-#: src/pages/tournament/components/draw/groups.ts
-msgid "lost to {name}"
-msgstr "{name}に敗北"
 
 #. Tooltip on a recent-form tile: match lost against these opponents at this tournament
 #: src/pages/player/components/OverviewTab.tsx
@@ -2797,15 +2809,15 @@ msgstr "試合中"
 msgid "Podium"
 msgstr "表彰台"
 
-#. World Tour Finals group tie-break reason: points won minus points lost, e.g. "2 wins · game difference +2 · point difference +19". Lowercase where the language allows
-#: src/pages/tournament/components/draw/groups.ts
-msgid "point difference {diff}"
-msgstr "得失点差 {diff}"
-
 #. Group table tooltip on the points won–lost, e.g. "Point difference: +21"
 #: src/pages/tournament/components/draw/GroupStage.tsx
 msgid "Point difference: {diff}"
 msgstr "得失点差：{diff}"
+
+#. World Tour Finals group tie-break line: points won minus points lost decided. {ranking} is a list like "Antonsen +19, Christie +13 and Li +4". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "point difference: {ranking}"
+msgstr "得失点差：{ranking}"
 
 #. Tooltip on the +/− column of a group table
 #: src/pages/tournament/components/draw/GroupStage.tsx
@@ -3324,6 +3336,16 @@ msgstr "ラウンド64"
 msgid "Runner-up"
 msgstr "準優勝"
 
+#. World Tour Finals group tie-break line: they were also equal on games won minus lost and on points won minus lost. Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "same game and point difference"
+msgstr "得失ゲーム差・得失点差も同じ"
+
+#. World Tour Finals group tie-break line: they were also equal on games won minus games lost, e.g. "2 wins each · same game difference · Axelsen beat Ginting". Lowercase where the language allows
+#: src/pages/tournament/components/draw/groups.ts
+msgid "same game difference"
+msgstr "得失ゲーム差も同じ"
+
 #. Tournament overview card listing each day and its rounds
 #: src/pages/tournament/components/OverviewTab.tsx
 msgid "Schedule"
@@ -3638,6 +3660,11 @@ msgstr "明日開幕"
 msgid "Status"
 msgstr "ステータス"
 
+#. World Tour Finals tie-break rules tooltip, last rule: BWF draws lots
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Still tied after that: drawing lots."
+msgstr "それでも並んだ場合：抽選。"
+
 #. About page headline stat: number of tournaments (“stops”) this season, including the season-ending World Tour Finals
 #: src/pages/about/utils.ts
 msgid "Stops incl. Finals"
@@ -3738,6 +3765,11 @@ msgstr "ワールドツアーへの登竜門。ランキングポイントは得
 msgid "The road to <0>{city}</0>"
 msgstr "<0>{city}</0>への道"
 
+#. World Tour Finals tie-break rules tooltip, first line
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "The top two of each group reach the semi-finals, ranked by matches won. If players are tied on wins:"
+msgstr "各グループの上位2位が準決勝に進出し、順位は勝利数で決まります。勝利数が並んだ場合："
+
 #. Settings label: choose a light, dark or system colour theme for the site
 #: src/components/layout/SiteSettings.tsx
 msgid "Theme"
@@ -3793,10 +3825,20 @@ msgstr "このウェブサイトは、BWFウェブサイト内の<0>HSBC BWF Wor
 msgid "This week"
 msgstr "今週"
 
+#. World Tour Finals tie-break rules tooltip. Game difference is games won minus games lost; point difference is points won minus points lost, over all group matches
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Three or more tied: better game difference, then better point difference. Once only two are still tied, their match decides."
+msgstr "3者以上が並んだ場合：得失ゲーム差、次に得失点差で決定。並びが2者に絞られた時点で、両者の対戦結果で決定。"
+
 #. World Tour Finals group table: this player or pair is sure to finish in the top 2 of the group
 #: src/pages/tournament/components/draw/GroupStage.tsx
 msgid "Through to the semi-finals"
 msgstr "準決勝進出決定"
+
+#. World Tour Finals Draw tab: info button next to the Group stage heading
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Tie-break rules"
+msgstr "順位決定方法"
 
 #. Match list group heading for matches without a start time yet
 #: src/components/match/MatchTime.tsx
@@ -3932,6 +3974,11 @@ msgstr "出場大会数"
 #: src/components/ui/RetryState.tsx
 msgid "Try again"
 msgstr "再試行"
+
+#. World Tour Finals tie-break rules tooltip, rule for two players or pairs with the same number of group wins
+#: src/pages/tournament/components/draw/GroupStage.tsx
+msgid "Two tied: the winner of their match ranks higher."
+msgstr "2者が並んだ場合：両者の対戦の勝者が上位。"
 
 #. Live score banner with a camera icon: a player challenged a line call and the video review (Instant Review) is in progress. Keep it short
 #: src/components/match/showdown/ShowdownCard.tsx
@@ -4224,11 +4271,6 @@ msgstr "{surname}とのペア"
 #: src/pages/tournament/components/players/entries.ts
 msgid "Withdrawn"
 msgstr "欠場"
-
-#. World Tour Finals group: this player or pair retired or gave a walkover, so under BWF rules all their group matches are removed from the table
-#: src/pages/tournament/components/draw/groups.ts
-msgid "Withdrew · all group results deleted"
-msgstr "棄権 · グループリーグの全成績を取り消し"
 
 #. World Tour Finals group table: this player or pair retired or gave a walkover, so all their group matches are left out of the table
 #: src/pages/tournament/components/draw/GroupStage.tsx

@@ -18,7 +18,7 @@ import { hasBigMatchFilter } from '../utils';
 import { buildBracket, currentRound, hasDraw, type DimTest, type DrawRoundId } from './draw/bracket';
 import { BracketView } from './draw/BracketView';
 import { buildGroups, seedKnockout } from './draw/groups';
-import { GroupStage, StageSection } from './draw/GroupStage';
+import { GroupStage, StageSection, TieBreakInfo } from './draw/GroupStage';
 import { MobileDraw } from './draw/MobileDraw';
 import { FlameToggle } from './matches/FilterControls';
 
@@ -93,7 +93,7 @@ export const DrawTab: FC<TabProps> = ({ tournament, schedule, draw, groups }) =>
         <FlagTipGroup>
           {finals ? (
             <>
-              <StageSection title={i18n._(GROUP_STAGE)}>
+              <StageSection title={i18n._(GROUP_STAGE)} info={<TieBreakInfo />}>
                 <GroupStage groups={stage} event={ev} replays={replays} onOpen={onOpen} dim={dim} />
               </StageSection>
               <StageSection

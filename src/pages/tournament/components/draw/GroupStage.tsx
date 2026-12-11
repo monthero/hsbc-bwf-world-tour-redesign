@@ -8,14 +8,14 @@ import { memo, useMemo, type CSSProperties, type FC, type ReactNode } from 'reac
 import type { MediaItem } from '~/api/schemas';
 import { followMark } from '~/components/follow';
 import { TeamPlayers } from '~/components/match';
-import { IconCheck, IconClose, IconExpand, LiveDot, SectionTitle, Tip } from '~/components/ui';
+import { IconExpand, IconInfo, LiveDot, SectionTitle, Tip } from '~/components/ui';
 import type { EventCode } from '~/types';
 import { formatDiff, formatNumber, formatRecord } from '~/utils/format';
 import { isDoubles } from '~/utils/matches';
 
 import { MatchCard } from '../matches/MatchCard';
 import type { DimTest } from './bracket';
-import { ADVANCE, explainGroup, type Group, type GroupReason, type GroupRow, type GroupStatus } from './groups';
+import { ADVANCE, explainGroup, type Group, type GroupRow, type GroupStatus } from './groups';
 
 import draw from './Draw.module.css';
 import classes from './Groups.module.css';
@@ -130,25 +130,6 @@ const StandingRow = memo<{ row: GroupRow; rank: number; event: EventCode; below:
     );
   },
 );
-
-const ReasonLine: FC<{ reason: GroupReason }> = ({ reason: { row, name, parts } }) => {
-  const { i18n } = useLingui();
-  return (
-    <li className={classes.reason} data-status={row.status ?? undefined}>
-      <span className={classes.reasonMark}>
-        {row.status === 'through' && <IconCheck size={14} />}
-        {(row.status === 'out' || row.status === 'withdrawn') && <IconClose size={14} />}
-        {row.status && <VisuallyHidden>{i18n._(STATUS_LABELS[row.status])}</VisuallyHidden>}
-      </span>
-      <span className={classes.reasonName}>{name}</span>
-      <span className={classes.reasonParts}>
-        {parts.map((p) => (
-          <span key={p}>{p}</span>
-        ))}
-      </span>
-    </li>
-  );
-};
 
 const colStyle = (col: number) => ({ '--col': col }) as CSSProperties;
 
@@ -267,13 +248,17 @@ const GroupTable = memo<{ group: Group; event: EventCode; col: number }>(({ grou
       {reasons.length > 0 && (
         <div className={classes.reasons}>
           <h4 className={classes.reasonsTitle}>
-            <Trans comment="World Tour Finals group, heading above the list that says why each player or pair finished in their place, shown once all group matches are played">
-              How the places were decided
+            <Trans comment="World Tour Finals group, heading above the lines that say how players or pairs level on matches won were ranked, shown once all group matches are played">
+              How the ties were broken
             </Trans>
           </h4>
           <ul className={classes.reasonsList}>
-            {reasons.map((r) => (
-              <ReasonLine key={r.row.team.key} reason={r} />
+            {reasons.map((parts) => (
+              <li key={parts.join()} className={classes.reason}>
+                {parts.map((p) => (
+                  <span key={p}>{p}</span>
+                ))}
+              </li>
             ))}
           </ul>
         </div>
@@ -322,7 +307,65 @@ export const GroupStage: FC<GroupProps & { groups: readonly Group[] }> = ({ grou
   </div>
 );
 
-export const StageSection: FC<{ title: ReactNode; children: ReactNode }> = ({ title, children }) => {
+const TIE_BREAK_RULES = [
+  msg({
+    message: 'Two tied: the winner of their match ranks higher.',
+    comment:
+      'World Tour Finals tie-break rules tooltip, rule for two players or pairs with the same number of group wins',
+  }),
+  msg({
+    message:
+      'Three or more tied: better game difference, then better point difference. Once only two are still tied, their match decides.',
+    comment:
+      'World Tour Finals tie-break rules tooltip. Game difference is games won minus games lost; point difference is points won minus points lost, over all group matches',
+  }),
+  msg({
+    message: 'Still tied after that: drawing lots.',
+    comment: 'World Tour Finals tie-break rules tooltip, last rule: BWF draws lots',
+  }),
+  msg({
+    message: 'A player or pair who withdraws or retires has all their group results deleted.',
+    comment: 'World Tour Finals tie-break rules tooltip: their group matches no longer count for anyone',
+  }),
+] as const;
+
+export const TieBreakInfo: FC = () => {
+  const { t, i18n } = useLingui();
+  return (
+    <Tip
+      maw={320}
+      label={
+        <div className={classes.rules}>
+          <Trans comment="World Tour Finals tie-break rules tooltip, first line">
+            The top two of each group reach the semi-finals, ranked by matches won. If players are tied on wins:
+          </Trans>
+          <ol>
+            {TIE_BREAK_RULES.map((rule) => (
+              <li key={rule.id}>{i18n._(rule)}</li>
+            ))}
+          </ol>
+        </div>
+      }
+    >
+      <button
+        type="button"
+        className={classes.info}
+        aria-label={t({
+          message: 'Tie-break rules',
+          comment: 'World Tour Finals Draw tab: info button next to the Group stage heading',
+        })}
+      >
+        <IconInfo size={16} />
+      </button>
+    </Tip>
+  );
+};
+
+export const StageSection: FC<{ title: ReactNode; info?: ReactNode; children: ReactNode }> = ({
+  title,
+  info,
+  children,
+}) => {
   const [open, { toggle }] = useDisclosure(true);
   return (
     <section className={classes.stage}>
@@ -331,6 +374,7 @@ export const StageSection: FC<{ title: ReactNode; children: ReactNode }> = ({ ti
           {title}
           <IconExpand size={16} className={utils.chevron} data-open={open || undefined} />
         </button>
+        {info}
       </SectionTitle>
       <Collapse expanded={open}>
         <div className={classes.stageBody}>{children}</div>
