@@ -207,7 +207,7 @@ export const OverviewTab = memo<OverviewProps>(
 );
 
 const MatchReplay = memo<{ pm: PlayerMatch }>(({ pm }) => {
-  const item = useMatchReplays(pm.tournament).get(pm.match.id);
+  const item = useMatchReplays(pm.tournament).get(pm.match.id)?.at(0);
   return item ? <WatchButton item={item} size="sm" className={classes.watch} /> : null;
 });
 

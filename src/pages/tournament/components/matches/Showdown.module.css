@@ -23,11 +23,11 @@
   gap: 4px 6px;
 }
 
-.court {
-  flex: none;
-  margin-inline-end: 4px;
-  font-weight: 700;
-  color: var(--bwf-text);
+.replays {
+  position: relative;
+  z-index: 2;
+  margin-block: 0 calc(-1 * var(--pad-y));
+  margin-inline: calc(-1 * var(--pad-x));
 }
 
 .round {

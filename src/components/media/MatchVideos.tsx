@@ -7,7 +7,7 @@ import { useTournamentMedia } from '~/hooks/useTournamentMedia';
 import type { Match, Tournament } from '~/types';
 import { matchStream, replayStream } from '~/utils/media';
 
-import { WATCH_ON_YOUTUBE } from './labels';
+import { FULL_LABEL, HIGHLIGHTS_LABEL, WATCH_ON_YOUTUBE } from './labels';
 import { VideoCard } from './VideoCard';
 
 import classes from './MatchVideos.module.css';
@@ -16,11 +16,6 @@ const REPLAY_LABEL = msg({
   message: 'Stream replay',
   comment: 'Label on a recording of the court’s live stream, cued to this match',
 });
-const HIGHLIGHTS_LABEL = msg({
-  message: 'Highlights',
-  comment: 'Label on a short YouTube highlights video of the match',
-});
-const FULL_LABEL = msg({ message: 'Full match', comment: 'Label on a YouTube video of the entire match' });
 
 const streamOf = (links: ReturnType<typeof useTournamentMedia>, match: Match) => {
   if (match.status === 'P') return matchStream(links.byMatch, links.courts, match);

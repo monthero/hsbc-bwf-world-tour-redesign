@@ -52,21 +52,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 8px 12px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--bwf-text);
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bwf-text-3);
   text-decoration: none;
-  transition: background 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 
   &:is(:hover, :focus-visible):not([data-disabled]) {
-    background: alpha(var(--bwf-red), 0.08);
+    background: alpha(var(--bwf-red), 0.06);
+    color: var(--bwf-text);
   }
 }
 
 .stripIcon {
   display: inline-flex;
-  color: var(--bwf-red-text);
+  color: alpha(var(--bwf-red-text), 0.6);
+  transition: color 0.15s;
+
+  .strip:is(:hover, :focus-visible) & {
+    color: var(--bwf-red-text);
+  }
 }

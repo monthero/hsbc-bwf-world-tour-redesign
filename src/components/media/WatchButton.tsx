@@ -18,7 +18,7 @@ type WatchSize = 'sm' | 'md' | 'strip';
 const ICONS: Record<WatchSize, ReactNode> = {
   sm: <IconWatchFilled size={17} />,
   md: <IconWatchFilled size={18} />,
-  strip: <IconWatchFilled size={18} />,
+  strip: <IconWatchFilled size={14} />,
 };
 const BUTTON_PROPS = { variant: 'tint', color: 'red', size: 32, radius: 'xl' } as const;
 
@@ -35,7 +35,6 @@ export const WatchButton = memo<{ item: MediaItem; size?: WatchSize; className?:
         })
       : blocked;
     const link = available ? { href: watchUrl(item.id), target: '_blank', rel: 'noreferrer' } : {};
-    const icon = ICONS[size];
     const el =
       size === 'md' ? (
         <ActionIcon
@@ -46,7 +45,7 @@ export const WatchButton = memo<{ item: MediaItem; size?: WatchSize; className?:
           data-disabled={!available || undefined}
           aria-label={label}
         >
-          {icon}
+          {ICONS.md}
         </ActionIcon>
       ) : (
         <a
@@ -58,11 +57,11 @@ export const WatchButton = memo<{ item: MediaItem; size?: WatchSize; className?:
         >
           {size === 'strip' ? (
             <>
-              <span className={classes.stripIcon}>{icon}</span>
+              <span className={classes.stripIcon}>{ICONS.strip}</span>
               {i18n._(replayLabel(item))}
             </>
           ) : (
-            icon
+            ICONS.sm
           )}
         </a>
       );

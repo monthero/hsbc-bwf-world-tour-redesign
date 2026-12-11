@@ -99,12 +99,12 @@ export const matchReplays = (
   byMatch: ReadonlyMap<string, MatchMedia>,
   matches: readonly Pick<Match, 'id' | 'status'>[],
 ) => {
-  const out = new Map<string, MediaItem>();
+  const out = new Map<string, MediaItem[]>();
   for (const m of matches) {
     if (m.status !== 'F') continue;
     const media = byMatch.get(m.id);
-    const item = media?.full ?? namedStream(media) ?? media?.highlights;
-    if (item) out.set(m.id, item);
+    const items = [media?.full ?? namedStream(media), media?.highlights].filter((i): i is MediaItem => !!i);
+    if (items.length) out.set(m.id, items);
   }
   return out;
 };

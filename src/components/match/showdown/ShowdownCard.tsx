@@ -285,7 +285,8 @@ export const ShowdownCard = memo<{
   className?: string;
   ref?: Ref<HTMLElement>;
   children?: ReactNode;
-}>(({ view: v, label, follow, totals = true, className, ref, children }) => {
+  footer?: ReactNode;
+}>(({ view: v, label, follow, totals = true, className, ref, children, footer }) => {
   const { i18n } = useLingui();
   const [a, b] = v.live.sides;
   const duels = totals && (v.phase === 'play' || v.phase === 'between');
@@ -318,6 +319,7 @@ export const ShowdownCard = memo<{
           <Tags side={b} />
         </div>
       )}
+      {footer}
     </section>
   );
 });

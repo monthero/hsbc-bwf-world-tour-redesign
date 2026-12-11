@@ -31,7 +31,7 @@ const END_DELAY_MS = 90_000;
 interface TournamentLinks extends LinkedMedia<Match> {
   courts: ReadonlyMap<string, MediaItem>;
   courtVods: ReadonlyMap<string, MediaItem>;
-  replays: ReadonlyMap<string, MediaItem>;
+  replays: ReadonlyMap<string, MediaItem[]>;
 }
 
 const linksByItems = weakCached((items: readonly MediaItem[]) =>

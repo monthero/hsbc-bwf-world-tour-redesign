@@ -11,7 +11,7 @@ import classes from './FinalsStack.module.css';
 export const FinalsStack = memo<{
   matches: readonly Match[];
   tournament: Tournament;
-  replays?: ReadonlyMap<string, MediaItem>;
+  replays?: ReadonlyMap<string, MediaItem[]>;
   onOpen: (id: string) => void;
 }>(({ matches, tournament, replays, onOpen }) => (
   <FlagTipGroup>
@@ -21,7 +21,7 @@ export const FinalsStack = memo<{
           <MatchShowdown
             match={m}
             tournament={tournament}
-            replay={replays?.get(m.id)}
+            replays={replays?.get(m.id)}
             h2h={m.status === 'P'}
             onOpen={onOpen}
           />

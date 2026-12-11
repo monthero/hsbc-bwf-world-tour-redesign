@@ -5,6 +5,7 @@ import { memo, type FC } from 'react';
 import type { MediaItem } from '~/api/schemas';
 import { followMark } from '~/components/follow';
 import {
+  CourtTag,
   EventTag,
   MatchTime,
   MedalMark,
@@ -15,7 +16,7 @@ import {
   TBD,
   TeamPlayers,
 } from '~/components/match';
-import { WatchButton } from '~/components/media';
+import { ReplayButtons } from '~/components/media';
 import { RankSeed } from '~/components/player';
 import { CardHit, Duration } from '~/components/ui';
 import { useMatchTime } from '~/hooks/useMatchClock';
@@ -70,11 +71,11 @@ const NextLabel = memo<{ match: Match; kind: NextKind }>(({ match, kind }) => {
 export const MatchCard = memo<{
   match: Match;
   next?: NextKind;
-  replay?: MediaItem;
+  replays?: readonly MediaItem[];
   tags?: boolean;
   dimmed?: boolean;
   onOpen: (id: string) => void;
-}>(({ match: m, next, replay, tags = true, dimmed = false, onOpen }) => {
+}>(({ match: m, next, replays, tags = true, dimmed = false, onOpen }) => {
   const { i18n } = useLingui();
   const doubles = isDoubles(m.event);
   const done = m.status === 'F';
@@ -93,17 +94,13 @@ export const MatchCard = memo<{
           <span className={classes.time} data-up={m.status === 'N' || undefined}>
             <MatchTime match={m} fallback={i18n._(TBD)} />
           </span>
-          {court > 0 && (
-            <span className={classes.court}>
-              <Trans comment="The court a match is played on, e.g. “Court 2”">Court {court}</Trans>
-            </span>
-          )}
+          {tags && m.group && <RoundTag match={m} />}
+          {court > 0 && <CourtTag court={court} />}
         </span>
         <span className={classes.tags}>
           {next && <NextLabel match={m} kind={next} />}
           {done && <Duration min={m.durationMin} size={12} className={classes.meta} />}
           {!done && <MedalMark round={m.round} className={utils.raise} />}
-          {tags && m.group && <RoundTag match={m} />}
           {tags && <EventTag event={m.event} />}
         </span>
       </div>
@@ -111,7 +108,7 @@ export const MatchCard = memo<{
         <TeamRow match={m} side={0} />
         <TeamRow match={m} side={1} />
       </div>
-      {replay && <WatchButton item={replay} size="strip" className={classes.replay} />}
+      {replays && <ReplayButtons items={replays} className={classes.replays} />}
     </div>
   );
 });

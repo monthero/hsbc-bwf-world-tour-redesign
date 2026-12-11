@@ -10,16 +10,20 @@ export const REGION_NOTE = msg({
 
 export const WATCH_ON_YOUTUBE = msg`Watch on YouTube`;
 
-const WATCH_FULL_MATCH = msg({
-  message: 'Watch the full match',
-  comment: 'Link on a finished match card to the full-length video of the match on YouTube',
+export const HIGHLIGHTS_LABEL = msg({
+  message: 'Highlights',
+  comment: 'Label on a short YouTube highlights video of the match',
 });
 
-const REPLAY_LABELS: Partial<Record<MediaItem['kind'], MessageDescriptor>> = {
-  highlights: msg({
-    message: 'Watch the highlights',
-    comment: 'Link on a finished match card to the highlights video of the match on YouTube',
-  }),
-};
+export const FULL_LABEL = msg({ message: 'Full match', comment: 'Label on a YouTube video of the entire match' });
 
-export const replayLabel = (item: MediaItem) => REPLAY_LABELS[item.kind] ?? WATCH_FULL_MATCH;
+const MATCH_VIDEO_LABEL = msg({
+  message: 'Match',
+  context: 'video',
+  comment:
+    'Short link at the bottom of a finished match card to the full-length YouTube video of the match, shown next to “Highlights”',
+});
+
+const REPLAY_LABELS: Partial<Record<MediaItem['kind'], MessageDescriptor>> = { highlights: HIGHLIGHTS_LABEL };
+
+export const replayLabel = (item: MediaItem) => REPLAY_LABELS[item.kind] ?? MATCH_VIDEO_LABEL;

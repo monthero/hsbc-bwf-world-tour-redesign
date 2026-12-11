@@ -17,7 +17,7 @@ export const MatchGroups = memo<{
   title: string;
   section: MatchSection;
   next: ReadonlyMap<string, NextKind>;
-  replays?: ReadonlyMap<string, MediaItem>;
+  replays?: ReadonlyMap<string, MediaItem[]>;
   onOpen: (id: string) => void;
 }>(({ title, section, next, replays, onOpen }) => {
   const mobile = useIsMobile();
@@ -42,7 +42,7 @@ export const MatchGroups = memo<{
             )}
             <div className={classes.grid}>
               {g.items.map((m) => (
-                <MatchCard key={m.id} match={m} next={next.get(m.id)} replay={replays?.get(m.id)} onOpen={onOpen} />
+                <MatchCard key={m.id} match={m} next={next.get(m.id)} replays={replays?.get(m.id)} onOpen={onOpen} />
               ))}
             </div>
           </div>
