@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { clsx } from 'clsx';
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, type FC } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, type FC, type ReactNode } from 'react';
 
 import {
   FilterChip,
@@ -16,10 +16,10 @@ import { EVENT_CODES } from '~/constants';
 import type { TournamentDay } from '~/types';
 import { centerChild } from '~/utils/scroll';
 
-import { SORT_LABELS } from '../../constants';
+import { GROUP_TITLE, SORT_LABELS } from '../../constants';
 import type { MatchSort } from '../../types';
 import type { MatchFilters } from './useMatchFilters';
-import type { CourtChipModel, EventChipModel } from './utils';
+import type { CourtChipModel, EventChipModel, GroupChipModel } from './utils';
 
 import classes from './FilterControls.module.css';
 import utils from '~/styles/utils.module.css';
@@ -81,21 +81,43 @@ export const EventChips = memo<ChipsProps & { chips: EventChipModel[]; onToggle:
   },
 );
 
+const LiveChip: FC<{
+  variant: FilterVariant;
+  count: number;
+  active: boolean;
+  live: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}> = ({ variant, count, active, live, onClick, children }) => (
+  <FilterChip size={SIZE[variant]} active={active} disabled={!count && !active} onClick={onClick}>
+    {children}
+    {live && <LiveDot pulse size={6} />}
+  </FilterChip>
+);
+
 export const CourtChips = memo<ChipsProps & { chips: CourtChipModel[]; onToggle: MatchFilters['toggleCourt'] }>(
   ({ chips, onToggle, variant, className }) => {
     return (
       <div className={clsx(utils.noScrollbar, classes.chips, className)} data-variant={variant}>
-        {chips.map(({ court, count, active, live }) => (
-          <FilterChip
-            key={court}
-            size={SIZE[variant]}
-            active={active}
-            disabled={!count && !active}
-            onClick={() => onToggle(court)}
-          >
+        {chips.map(({ court, ...chip }) => (
+          <LiveChip key={court} variant={variant} {...chip} onClick={() => onToggle(court)}>
             <Trans comment="Match filter chip for one court of the venue, e.g. “Court 2”">Court {court}</Trans>
-            {live && <LiveDot pulse size={6} />}
-          </FilterChip>
+          </LiveChip>
+        ))}
+      </div>
+    );
+  },
+);
+
+export const GroupChips = memo<ChipsProps & { chips: GroupChipModel[]; onToggle: MatchFilters['toggleGroup'] }>(
+  ({ chips, onToggle, variant, className }) => {
+    const { i18n } = useLingui();
+    return (
+      <div className={clsx(utils.noScrollbar, classes.chips, className)} data-variant={variant}>
+        {chips.map(({ group, ...chip }) => (
+          <LiveChip key={group} variant={variant} {...chip} onClick={() => onToggle(group)}>
+            {i18n._({ ...GROUP_TITLE, values: { id: group } })}
+          </LiveChip>
         ))}
       </div>
     );

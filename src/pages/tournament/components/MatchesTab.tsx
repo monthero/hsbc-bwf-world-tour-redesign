@@ -98,8 +98,8 @@ export const MatchesTab: FC<TabProps> = ({ tournament, schedule }) => {
     [dayMatches, q, f.following, followed, big],
   );
   const view = useMemo(
-    () => buildView(dayMatches, base, f.events, f.courts, sorting, clock),
-    [dayMatches, base, f.events, f.courts, sorting, clock],
+    () => buildView(dayMatches, base, f.events, f.courts, f.groups, sorting, clock),
+    [dayMatches, base, f.events, f.courts, f.groups, sorting, clock],
   );
   const finals = isFinalsDay(dayData);
   const finalsToday = finals && f.day === todayIndex;

@@ -24,6 +24,7 @@ import {
   FilterSearch,
   FlameToggle,
   FollowToggle,
+  GroupChips,
   SortChips,
   type FilterVariant,
 } from './FilterControls';
@@ -86,6 +87,17 @@ export const InlineFilters = memo<BarProps & { ref: (el: HTMLDivElement | null) 
     return (
       <div ref={ref} className={classes.inline}>
         <EventChips className={classes.inlineChips} variant="inline" chips={view.evChips} onToggle={f.toggleEvent} />
+        {view.groupChips.length > 0 && (
+          <>
+            <Divider fade className={classes.desktopOnly} />
+            <GroupChips
+              className={classes.inlineChips}
+              variant="inline"
+              chips={view.groupChips}
+              onToggle={f.toggleGroup}
+            />
+          </>
+        )}
         {view.courtChips.length > 0 && (
           <>
             <Divider fade className={classes.desktopOnly} />
@@ -118,6 +130,12 @@ export const CondensedFilters = memo<BarProps & { days: TournamentDay[]; visible
         <DaySegment variant="compact" days={days} day={f.day} onChange={f.setDay} />
         <Divider />
         <EventChips variant="compact" chips={view.evChips} onToggle={f.toggleEvent} />
+        {view.groupChips.length > 0 && (
+          <>
+            <Divider fade />
+            <GroupChips variant="compact" chips={view.groupChips} onToggle={f.toggleGroup} />
+          </>
+        )}
         {view.courtChips.length > 0 && (
           <>
             <Divider fade />
@@ -155,6 +173,17 @@ export const MobileFilters = memo<BarProps & { days: TournamentDay[]; visible: b
         >
           <EventChips variant="sheet" chips={view.evChips} onToggle={f.toggleEvent} />
         </FilterField>
+        {view.groupChips.length > 0 && (
+          <FilterField
+            label={
+              <Trans comment="Match filters: label above the World Tour Finals group chips (Group A, Group B)">
+                Groups
+              </Trans>
+            }
+          >
+            <GroupChips variant="sheet" chips={view.groupChips} onToggle={f.toggleGroup} />
+          </FilterField>
+        )}
         {view.courtChips.length > 0 && (
           <FilterField label={<Trans comment="Match filters: label above the court number chips">Court</Trans>}>
             <CourtChips variant="sheet" chips={view.courtChips} onToggle={f.toggleCourt} />

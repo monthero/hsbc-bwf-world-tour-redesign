@@ -34,9 +34,17 @@ export interface CourtChipModel {
   live: boolean;
 }
 
+export interface GroupChipModel {
+  group: string;
+  count: number;
+  active: boolean;
+  live: boolean;
+}
+
 export interface MatchesView {
   evChips: EventChipModel[];
   courtChips: CourtChipModel[];
+  groupChips: GroupChipModel[];
   upcoming: MatchSection;
   results: MatchSection;
   liveIn: number;
@@ -51,6 +59,8 @@ export type PlayersMatcher = ReturnType<typeof useFavoritesMatcher>;
 export const parseEvents = (s: string) => (s ? (s.split(',') as EventCode[]) : []);
 
 export const parseCourts = (s: string) => (s ? s.split(',').map(Number) : []);
+
+export const parseGroups = (s: string) => (s ? s.split(',') : []);
 
 const isUpcoming = (m: Match) => m.status === 'N';
 
@@ -216,27 +226,40 @@ export const buildView = (
   base: Match[],
   events: EventCode[],
   courts: number[],
+  groups: string[],
   sorting: { sort: MatchSort; following: boolean; followed: Followed },
   clock: MatchClock,
 ): MatchesView => {
   const courtsAll = [...new Set(dayMatches.map((m) => m.court))].sort((a, b) => a - b);
   const evOn = events.length > 0 && events.length < EventCode.options.length;
   const ctOn = courts.length > 0 && courts.length < courtsAll.length;
+  const groupsAll = [...new Set(dayMatches.flatMap((m) => (m.group ? [m.group] : [])))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  const grOn = groups.length > 0 && groups.length < groupsAll.length;
   const evOk = (m: Match) => !evOn || events.includes(m.event);
   const ctOk = (m: Match) => !ctOn || courts.includes(m.court);
+  const grOk = (m: Match) => !grOn || (!!m.group && groups.includes(m.group));
   const evChips = EventCode.options.map((code) => ({
     code,
-    count: base.filter((m) => m.event === code && ctOk(m)).length,
+    count: base.filter((m) => m.event === code && ctOk(m) && grOk(m)).length,
     active: events.includes(code),
   }));
   const courtChips =
     courtsAll.length > 1
       ? courtsAll.map((court) => {
-          const l = base.filter((m) => m.court === court && evOk(m));
+          const l = base.filter((m) => m.court === court && evOk(m) && grOk(m));
           return { court, count: l.length, active: courts.includes(court), live: l.some((m) => m.status === 'P') };
         })
       : [];
-  const list = base.filter((m) => evOk(m) && ctOk(m));
+  const groupChips =
+    groupsAll.length > 1
+      ? groupsAll.map((group) => {
+          const l = base.filter((m) => m.group === group && evOk(m) && ctOk(m));
+          return { group, count: l.length, active: groups.includes(group), live: l.some((m) => m.status === 'P') };
+        })
+      : [];
+  const list = base.filter((m) => evOk(m) && ctOk(m) && grOk(m));
   const support = { matches: dayMatches, following: sorting.following, followed: sorting.followed };
   const sorts = MatchSort.options.filter((s) => SORT_SUPPORT[s](support));
   const sort = sorts.includes(sorting.sort) ? sorting.sort : 'time';
@@ -247,6 +270,7 @@ export const buildView = (
   return {
     evChips,
     courtChips,
+    groupChips,
     upcoming,
     results,
     liveIn: list.length - upcoming.count - results.count,

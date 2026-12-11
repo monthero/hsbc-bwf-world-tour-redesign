@@ -13,6 +13,7 @@ import type { EventCode } from '~/types';
 import { formatDiff, formatNumber, formatRecord } from '~/utils/format';
 import { isDoubles } from '~/utils/matches';
 
+import { GROUP_TITLE } from '../../constants';
 import { MatchCard } from '../matches/MatchCard';
 import type { DimTest } from './bracket';
 import { ADVANCE, explainGroup, type Group, type GroupRow, type GroupStatus } from './groups';
@@ -37,11 +38,6 @@ const STATUS_LABELS = {
   }),
 } as const;
 
-const GROUP_TITLE = msg({
-  message: 'Group {id}',
-  comment: 'Heading of a World Tour Finals group of four, e.g. Group A',
-});
-
 const NONE = '—';
 
 const ColLabel: FC<{ full: ReactNode; short: ReactNode }> = ({ full, short }) => (
@@ -55,7 +51,7 @@ const ColLabel: FC<{ full: ReactNode; short: ReactNode }> = ({ full, short }) =>
 
 interface GroupProps {
   event: EventCode;
-  replays?: ReadonlyMap<string, MediaItem>;
+  replays?: ReadonlyMap<string, MediaItem[]>;
   onOpen: (id: string) => void;
   dim?: DimTest;
 }
@@ -283,7 +279,7 @@ const GroupMatches = memo<GroupProps & { group: Group; col: number }>(({ group, 
               <MatchCard
                 key={m.id}
                 match={m}
-                replay={replays?.get(m.id)}
+                replays={replays?.get(m.id)}
                 tags={false}
                 dimmed={!!dim?.(m.teams)}
                 onOpen={onOpen}

@@ -20,6 +20,7 @@ export const TournamentSearch = z.object({
   day: z.number().int().min(0).optional().catch(undefined),
   events: z.array(EventCode).optional().catch(undefined),
   courts: z.array(z.number().int()).optional().catch(undefined),
+  groups: z.array(z.string()).optional().catch(undefined),
   q: z.string().optional().catch(undefined),
   following: z.boolean().optional().catch(undefined),
   flame: z.boolean().optional().catch(undefined),

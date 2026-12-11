@@ -69,6 +69,11 @@ const GROUPS: DayRoundLabel = {
   short: msg({ message: 'Groups', comment: 'Short day timeline label for the round-robin group stage' }),
 };
 
+export const GROUP_TITLE = msg({
+  message: 'Group {id}',
+  comment: 'Heading of a World Tour Finals group of four, e.g. Group A',
+});
+
 export const DAY_ROUNDS: Record<string, DayRoundLabel> = {
   'Q-R32': QUALIFYING,
   'Q-R16': QUALIFYING,
