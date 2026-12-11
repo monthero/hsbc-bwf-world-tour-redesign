@@ -1,5 +1,6 @@
 import { clsx } from 'clsx';
 import { createElement, type ComponentType, type FC, type SVGProps } from 'react';
+import Court from '~icons/bwf/court-linear';
 import Racket from '~icons/bwf/racket-linear';
 import Strings from '~icons/bwf/strings-linear';
 import ArrowCounterClockwise from '~icons/ph/arrow-counter-clockwise';
@@ -129,6 +130,7 @@ export const IconEye = icon(Eye);
 export const IconAdmin = icon(Detective);
 export const IconStudy = icon(Scribble);
 export const IconCup = icon(Trophy);
+export const IconCourt = icon(Court);
 export const IconRacket = icon(Racket);
 export const IconShoe = icon(SneakerMove);
 export const IconStrings = icon(Strings);

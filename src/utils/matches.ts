@@ -47,8 +47,7 @@ export const roundsLabel = (rounds: readonly string[]) =>
 
 const QUALIFYING_CODES: Record<string, string> = { 'Q-R32': 'Q32', 'Q-R16': 'Q16', 'Q-QF': 'QQF' };
 
-export const roundCode = (m: Pick<Match, 'round' | 'group'>) =>
-  m.group ? `${m.group}·${m.round}` : (QUALIFYING_CODES[m.round] ?? m.round);
+export const roundCode = (m: Pick<Match, 'round' | 'group'>) => m.group ?? QUALIFYING_CODES[m.round] ?? m.round;
 
 export const matchRoundName = (m: Pick<Match, 'round' | 'group'>) => {
   if (!m.group) return roundName(m.round);

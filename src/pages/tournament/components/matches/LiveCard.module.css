@@ -52,12 +52,6 @@
   min-width: 0;
 }
 
-.court {
-  flex: none;
-  font-weight: 700;
-  color: var(--bwf-text);
-}
-
 .board {
   --prev-w: 34px;
   --now-w: 58px;

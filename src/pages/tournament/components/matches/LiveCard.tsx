@@ -1,10 +1,11 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { clsx } from 'clsx';
 import { memo, useMemo, type CSSProperties, type FC, type Ref } from 'react';
 
 import type { MediaItem } from '~/api/schemas';
 import { followMark } from '~/components/follow';
 import {
+  CourtTag,
   ChallengeStocks,
   decidesMedals,
   EventTag,
@@ -128,9 +129,7 @@ export const LiveCard = memo<{
       />
       <div className={classes.head}>
         <span className={classes.where}>
-          <span className={classes.court}>
-            <Trans comment="The court a match is played on, e.g. “Court 2”">Court {court}</Trans>
-          </span>
+          <CourtTag court={court} />
           <span className={classes.what}>
             <EventTag event={m.event} />
             <RoundTag match={m} />
