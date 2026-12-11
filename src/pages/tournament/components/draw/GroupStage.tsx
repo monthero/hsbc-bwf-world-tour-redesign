@@ -265,7 +265,7 @@ const GroupMatches = memo<GroupProps & { group: Group; col: number }>(({ group, 
                 key={m.id}
                 match={m}
                 replay={replays?.get(m.id)}
-                eventTag={false}
+                tags={false}
                 dimmed={!!dim?.(m.teams)}
                 onOpen={onOpen}
               />

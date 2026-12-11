@@ -4,7 +4,17 @@ import { memo, type FC } from 'react';
 
 import type { MediaItem } from '~/api/schemas';
 import { followMark } from '~/components/follow';
-import { EventTag, MatchTime, MedalMark, SideMedal, SideNote, SideScores, TBD, TeamPlayers } from '~/components/match';
+import {
+  EventTag,
+  MatchTime,
+  MedalMark,
+  RoundTag,
+  SideMedal,
+  SideNote,
+  SideScores,
+  TBD,
+  TeamPlayers,
+} from '~/components/match';
 import { WatchButton } from '~/components/media';
 import { RankSeed } from '~/components/player';
 import { CardHit, Duration } from '~/components/ui';
@@ -61,10 +71,10 @@ export const MatchCard = memo<{
   match: Match;
   next?: NextKind;
   replay?: MediaItem;
-  eventTag?: boolean;
+  tags?: boolean;
   dimmed?: boolean;
   onOpen: (id: string) => void;
-}>(({ match: m, next, replay, eventTag = true, dimmed = false, onOpen }) => {
+}>(({ match: m, next, replay, tags = true, dimmed = false, onOpen }) => {
   const { i18n } = useLingui();
   const doubles = isDoubles(m.event);
   const done = m.status === 'F';
@@ -93,7 +103,8 @@ export const MatchCard = memo<{
           {next && <NextLabel match={m} kind={next} />}
           {done && <Duration min={m.durationMin} size={12} className={classes.meta} />}
           {!done && <MedalMark round={m.round} className={utils.raise} />}
-          {eventTag && <EventTag event={m.event} />}
+          {tags && m.group && <RoundTag match={m} />}
+          {tags && <EventTag event={m.event} />}
         </span>
       </div>
       <div className={classes.teams}>
